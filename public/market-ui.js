@@ -48,4 +48,13 @@ form.onsubmit=async e=>{e.preventDefault();const data=new FormData(form);if(data
  $('result').textContent=T('loading');$('submit').disabled=true;
  try{const res=await fetch('/api/models',{method:'POST',body:data});const r=await res.json();if(!res.ok){$('result').textContent=T(r.error==='price'?'fields':labels[r.error]?r.error:'storage');if(res.status===401){$('sign').href='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search);$('sign').hidden=false}return}
  entries.unshift(r);form.reset();form.elements.mode.onchange();$('uploader').close();category.value='cats';mode.value='modes';search.value='';profile='';group='community';draw();show(r)}catch{$('result').textContent=T('storage')}finally{$('submit').disabled=false}};
-load();
+async function openLanding(){
+ const q=new URLSearchParams(location.search), id=q.get('model'), author=q.get('author');
+ if(q.has('publish'))openForm.click();
+ if(author)profile=author;
+ await load();
+ while(cursor&&!failed&&(author||(id&&![...samples,...entries].some(m=>m.id===id))))await load();
+ const model=id&&[...samples,...entries].find(m=>m.id===id);
+ if(model)show(model);
+}
+openLanding();
