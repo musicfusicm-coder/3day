@@ -1,4 +1,4 @@
-const FORMATS = ['obj','stl','glb','3dm','step','stp','ply'];
+const FORMATS = ['obj','stl','glb','3dm','step','stp','ply','fbx','blend','3mf'];
 const MAX_MODEL = 32 * 1024 * 1024;
 const MAX_COVER = 3 * 1024 * 1024;
 const json = (data, status = 200) => Response.json(data,{status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -29,7 +29,7 @@ async function publish(request,bucket,uid){
     }catch{return json({error:'checkoutInvalid'},400)}
   }
   const category = textField(form,'category',32), format = String(file?.name || '').split('.').pop().toLowerCase();
-  if(!title || !author || !['show','free','paid'].includes(mode) || !['jewelry','mechanical','organic','other'].includes(category) || !FORMATS.includes(format) || typeof file?.stream!=='function' || !file.size) return json({error:'fields'},400);
+  if(!title || !author || !['show','free','paid'].includes(mode) || !['product','architecture','interiors','games','characters','mechanical','jewelry','organic','printing','other'].includes(category) || !FORMATS.includes(format) || typeof file?.stream!=='function' || !file.size) return json({error:'fields'},400);
   if(mode==='paid' && (!(price>=1 && price<=99999999 && Number.isInteger(price)) || !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email))) return json({error:'price'},400);
   if(file.size>MAX_MODEL || cover?.size>MAX_COVER) return json({error:'size'},413);
   if(!cover?.size || typeof cover?.arrayBuffer!=='function') return json({error:'cover'},400);

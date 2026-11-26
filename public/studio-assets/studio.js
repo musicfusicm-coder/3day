@@ -65,4 +65,4 @@ $('download').onclick=async()=>{
 };
 install(sample(),'');
 const preset=query.get('model');
-if(['faceted-band','fluted-band'].includes(preset)){try{const r=await fetch('/models/'+preset+'.obj');if(!r.ok)throw Error();install(parseOBJ(await r.text()),preset+'.obj');}catch{$('status').textContent=tr('error');}}
+if(['faceted-band','fluted-band','twist-vase'].includes(preset)){try{const r=await fetch('/models/'+preset+'.obj');if(!r.ok)throw Error();install(parseOBJ(await r.text()),preset+'.obj');}catch{$('status').textContent=tr('error');}}
