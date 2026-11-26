@@ -10,7 +10,7 @@ scene.add(model);
 const material=new T.MeshStandardMaterial({color:0xd9bc86,metalness:.91,roughness:.23,side:T.DoubleSide});
 function draw(){if(renderer&&!drawFrame)drawFrame=requestAnimationFrame(()=>{drawFrame=null;renderer.render(scene,camera);});}
 function setLang(){
- document.documentElement.lang=lang;document.title=tr('studio')+' · DAVIT';
+ document.documentElement.lang=lang;document.title=tr('studio')+' · 3Day';
  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(el.dataset.i));$('lang').value=lang;
  $('home').href=$('back').href=lang==='ru'?'/':'/'+lang+'/';$('filename').textContent=filename||tr('sample');
  $('formatHint').textContent=tr($('format').value);$('fallback').textContent=tr('nogpu');$('status').textContent='';
@@ -60,7 +60,7 @@ $('download').onclick=async()=>{
  if(!update())return;const button=$('download');button.disabled=true;$('status').textContent=tr('wait');
  const format=$('format').value,copy=model.clone(true),exportMat=material.clone();exportMat.wireframe=false;copy.traverse(o=>{if(o.isMesh)o.material=exportMat;});
  try{let bytes;if(format==='glb'){copy.scale.multiplyScalar(.001);copy.updateMatrixWorld(true);bytes=await new T.GLTFExporter().parseAsync(copy,{binary:true});}else if(format==='stl'){copy.updateMatrixWorld(true);bytes=new T.STLExporter().parse(copy,{binary:true});}else bytes=await asRhino(copy);
- const blob=new Blob([bytes],{type:format==='glb'?'model/gltf-binary':'application/octet-stream'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(filename.replace(/\.obj$/i,'')||'DAVIT-twisted-band')+'.'+format;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent=tr('ready');
+ const blob=new Blob([bytes],{type:format==='glb'?'model/gltf-binary':'application/octet-stream'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(filename.replace(/\.obj$/i,'')||'3Day-twisted-band')+'.'+format;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent=tr('ready');
  }catch(e){console.error(e);$('status').textContent=tr('error');}finally{exportMat.dispose();button.disabled=false;}
 };
 install(sample(),'');
