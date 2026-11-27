@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+out
+.sites-runtime
+public/studio-assets/three.js
+public/studio-assets/rhino.mjs
+package-lock.json

@@ -1,1 +1,209 @@
-.exHero{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:3vw;padding:40px 5.1vw 26px;background:radial-gradient(ellipse at 78% 37%,#332e24 0,transparent 54%),#111210;border-bottom:1px solid var(--line)}.exCopy h1{font-size:clamp(48px,5.8vw,98px);line-height:.99;margin:24px 0}.exCopy em{display:block}.exCopy p{max-width:410px;color:var(--mute);line-height:1.55}.exCopy .buttons{flex-wrap:wrap}.exRight{min-width:0}.exStage{position:relative;height:clamp(290px,31vw,515px)}.exMoving{position:absolute;inset:0;transform-origin:top left;z-index:2;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#363127,#161715 76%);border:1px solid #555045}.exMoving>img,.exThumbs img,.authorRow img{height:100%;width:100%;object-fit:cover}.exMoving>img{animation:exFade .45s ease-out}.exMoving ring-exhibit{position:absolute;inset:0;display:block}.exMoving ring-exhibit[data-ready]{background:radial-gradient(ellipse at 50% 44%,#363127,#161715 76%)}ring-exhibit canvas{display:block;width:100%;height:100%;cursor:grab}ring-exhibit canvas:active{cursor:grabbing}.viewSwitch{position:absolute;z-index:3;bottom:12px;right:12px;padding:8px 12px;background:#151613db;color:#fff;border:1px solid #857e6c;font-size:13px}.exCaption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px}.exName,.exAuthor{display:block}.exName{font-size:19px}.exAuthor{font:13px monospace;color:var(--gold);margin-top:5px}.exThumbs{display:flex;gap:6px}.exThumbs button{width:48px;height:40px;border:1px solid var(--line);padding:2px}.exThumbs button[aria-pressed=true]{border-color:var(--gold)}.exCollection,.exAuthors{padding:38px 5.1vw}.exAuthors h2{margin-bottom:16px}.authorRow{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-top:1px solid var(--line);gap:10px}.authorRow strong{font-size:24px;font-weight:500}.authorRow div{display:flex;gap:8px}.authorRow img{width:clamp(55px,9vw,130px);height:70px}.exAuthors>.secondary{margin-top:12px}.arrived .authorRow strong{animation:exLeft .7s ease-out}.arrived .authorRow div{animation:exRight .7s ease-out}@keyframes exLeft{from{opacity:.2;transform:translateX(-20px)}}@keyframes exRight{from{opacity:.2;transform:translateX(20px)}}@keyframes exFade{from{opacity:.4}}@media(max-width:760px){.exHero{grid-template-columns:1fr;padding-top:26px;gap:25px}.exStage{height:clamp(225px,60vw,330px)}.exCopy h1{font-size:clamp(43px,10vw,65px);margin:12px 0}.exCopy em{display:inline}.exCopy .buttons{margin-top:14px}.exCaption{padding-top:9px}.exThumbs button{width:39px;height:35px}.exCollection,.exAuthors{padding-top:24px;padding-bottom:24px}.exCollection .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.exName{font-size:16px}}@media(prefers-reduced-motion:reduce){.exHero *,.exAuthors *{animation:none!important}}
+.exHero {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  align-items: center;
+  gap: 3vw;
+  padding: 40px 5.1vw 26px;
+  background:
+    radial-gradient(ellipse at 78% 37%, #332e24 0, transparent 54%), #111210;
+  border-bottom: 1px solid var(--line);
+}
+.exCopy h1 {
+  font-size: clamp(48px, 5.8vw, 98px);
+  line-height: 0.99;
+  margin: 24px 0;
+}
+.exCopy em {
+  display: block;
+}
+.exCopy p {
+  max-width: 410px;
+  color: var(--mute);
+  line-height: 1.55;
+}
+.exCopy .buttons {
+  flex-wrap: wrap;
+}
+.exRight {
+  min-width: 0;
+}
+.exStage {
+  position: relative;
+  height: clamp(290px, 31vw, 515px);
+}
+.exMoving {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+  z-index: 2;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 44%, #363127, #161715 76%);
+  border: 1px solid #555045;
+}
+.exMoving > img,
+.exThumbs img,
+.authorRow img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.exMoving > img {
+  animation: exFade 0.45s ease-out;
+}
+.exMoving ring-exhibit {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.exMoving ring-exhibit[data-ready] {
+  background: radial-gradient(ellipse at 50% 44%, #363127, #161715 76%);
+}
+ring-exhibit canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+ring-exhibit canvas:active {
+  cursor: grabbing;
+}
+.viewSwitch {
+  position: absolute;
+  z-index: 3;
+  bottom: 12px;
+  right: 12px;
+  padding: 8px 12px;
+  background: #151613db;
+  color: #fff;
+  border: 1px solid #857e6c;
+  font-size: 13px;
+}
+.exCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 13px;
+}
+.exName,
+.exAuthor {
+  display: block;
+}
+.exName {
+  font-size: 19px;
+}
+.exAuthor {
+  font: 13px monospace;
+  color: var(--gold);
+  margin-top: 5px;
+}
+.exThumbs {
+  display: flex;
+  gap: 6px;
+}
+.exThumbs button {
+  width: 48px;
+  height: 40px;
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+.exThumbs button[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+.exCollection,
+.exAuthors {
+  padding: 38px 5.1vw;
+}
+.exAuthors h2 {
+  margin-bottom: 16px;
+}
+.authorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.authorRow strong {
+  font-size: 24px;
+  font-weight: 500;
+}
+.authorRow div {
+  display: flex;
+  gap: 8px;
+}
+.authorRow img {
+  width: clamp(55px, 9vw, 130px);
+  height: 70px;
+}
+.exAuthors > .secondary {
+  margin-top: 12px;
+}
+.arrived .authorRow strong {
+  animation: exLeft 0.7s ease-out;
+}
+.arrived .authorRow div {
+  animation: exRight 0.7s ease-out;
+}
+@keyframes exLeft {
+  from {
+    opacity: 0.2;
+    transform: translateX(-20px);
+  }
+}
+@keyframes exRight {
+  from {
+    opacity: 0.2;
+    transform: translateX(20px);
+  }
+}
+@keyframes exFade {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 760px) {
+  .exHero {
+    grid-template-columns: 1fr;
+    padding-top: 26px;
+    gap: 25px;
+  }
+  .exStage {
+    height: clamp(225px, 60vw, 330px);
+  }
+  .exCopy h1 {
+    font-size: clamp(43px, 10vw, 65px);
+    margin: 12px 0;
+  }
+  .exCopy em {
+    display: inline;
+  }
+  .exCopy .buttons {
+    margin-top: 14px;
+  }
+  .exCaption {
+    padding-top: 9px;
+  }
+  .exThumbs button {
+    width: 39px;
+    height: 35px;
+  }
+  .exCollection,
+  .exAuthors {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .exCollection .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exName {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exHero *,
+  .exAuthors * {
+    animation: none !important;
+  }
+}
