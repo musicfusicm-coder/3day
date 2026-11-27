@@ -66,3 +66,9 @@ $('download').onclick=async()=>{
 install(sample(),'');
 const preset=query.get('model');
 if(['faceted-band','fluted-band','twist-vase'].includes(preset)){try{const r=await fetch('/models/'+preset+'.obj');if(!r.ok)throw Error();install(parseOBJ(await r.text()),preset+'.obj');}catch{$('status').textContent=tr('error');}}
+if(['faceted-band','fluted-band','twist-vase'].includes(preset)&&controls){
+ const values=query.get('angle')?.split(',').map(Number);
+ if(values?.length===3&&values.every(Number.isFinite)&&Math.hypot(...values)>.9){const d=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).addScaledVector(new T.Vector3(...values).normalize(),d);controls.update();draw()}
+ const ask=document.createElement('button');ask.textContent=lang==='hy'?'Հարցնել այս տեսանկյան մասին':lang==='en'?'Ask about this view':'Спросить об этом ракурсе';
+ ask.onclick=()=>{const dir=camera.position.clone().sub(controls.target).normalize().toArray().map(v=>v.toFixed(4)).join(',');location.href='/model/'+preset+'?lang='+lang+'&angle='+dir};document.querySelector('.viewbar').append(ask);
+}

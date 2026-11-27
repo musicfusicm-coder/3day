@@ -1,3 +1,4 @@
+import {communityUI} from '/community-ui.js';
 const labels={
  product:['Предметный дизайн','Առարկայական դիզայն','Product design'],architecture:['Архитектура','Ճարտարապետություն','Architecture'],interiors:['Интерьеры и мебель','Ինտերիեր և կահույք','Interiors and furniture'],games:['Игровые ассеты','Խաղային ռեսուրսներ','Game assets'],characters:['Персонажи','Կերպարներ','Characters'],printing:['3D-печать','3D տպագրություն','3D printing'],
  checkout:['Ссылка для покупки · Gumroad, Payhip или Lemon Squeezy (по желанию)','Գնման հղում · Gumroad, Payhip կամ Lemon Squeezy (ըստ ցանկության)','Checkout link · Gumroad, Payhip or Lemon Squeezy (optional)'],buy:['Купить у автора','Գնել հեղինակից','Buy from creator'],checkoutInvalid:['Введите ссылку HTTPS на товар в Gumroad, Payhip или Lemon Squeezy.','Նշիր Gumroad, Payhip կամ Lemon Squeezy ապրանքի HTTPS հղումը։','Enter an HTTPS product link on Gumroad, Payhip or Lemon Squeezy.'],
@@ -14,7 +15,7 @@ const language=$('language');for(const l of ['ru','hy','en'])language.add(new Op
 const form=$('form'), grid=$('grid'), status=$('status'), loadButton=$('load');
 const categories=['product','architecture','interiors','games','characters','mechanical','jewelry','organic','printing','other'],modes=['show','free','paid'];
 const options=(select,keys)=>keys.forEach(k=>select.add(new Option(T(k),k)));
-const catalog=document.querySelector('.toolbar');const shell=document.querySelector('main');const hero=E('section',null,'hero'), wrap=E('div',null,'wrap');wrap.append(E('h1',T('title')),E('p',T('intro')));const openForm=E('button',T('publish'),'primary');wrap.append(openForm);hero.append(wrap);shell.prepend(hero);
+document.querySelector('nav a[href="#catalog"]').href='/market.html?lang='+lang+'#catalog';const shell=document.querySelector('main');const hero=E('section',null,'hero'), wrap=E('div',null,'wrap');wrap.append(E('h1',T('title')),E('p',T('intro')));const openForm=E('button',T('publish'),'primary');wrap.append(openForm);hero.append(wrap);shell.prepend(hero);
 const listing=$('groups').parentElement;listing.id='catalog';const filters=E('div',null,'toolbar'),search=E('input');search.type='search';search.placeholder=T('search');search.setAttribute('aria-label',T('search'));const category=E('select'),mode=E('select');options(category,['cats',...categories]);options(mode,['modes',...modes]);category.setAttribute('aria-label',T('cat'));mode.setAttribute('aria-label',T('avail'));filters.append(search,category,mode);listing.prepend(filters);
 options(form.elements.category,categories);options(form.elements.mode,modes);form.elements.mode.onchange=()=>{const active=form.elements.mode.value==='paid';$('paidFields').hidden=!active;$('checkoutField').hidden=!active;form.elements.checkout.disabled=!active;$('paidNote').hidden=!active;form.elements.email.required=active;form.elements.price.required=active};
 const samples=['faceted-band','fluted-band'].map((id,i)=>({id,title:T(i?'flute':'facet'),author:'3Day',description:T(i?'fluteDesc':'facetDesc'),mode:'free',price:0,format:'obj',category:'jewelry',profile:'davit',builtIn:true}));
@@ -29,16 +30,15 @@ for(const g of ['all','3Day','community']){const b=E('button',T(g));b.onclick=()
 const cover=m=>m.concept?'/img/'+m.id+'.webp':m.builtIn?'/models/'+m.id+'.webp':'/api/models/'+m.id+'/cover';
 const file=m=>m.builtIn?'/models/'+m.id+'.obj':'/api/models/'+m.id+'/file';
 const price=m=>m.mode==='paid'?Number(m.price).toLocaleString(lang)+' ֏':T(m.mode);
-function show(m){
- $('modelTitle').textContent=m.title;$('preview').src=cover(m);$('preview').alt=m.title;$('profile').textContent=m.author;
- $('profile').onclick=()=>{profile=m.profile;group='all';search.value='';mode.value='modes';category.value='cats';$('detail').close();draw()};
- $('description').textContent=m.description;$('meta').textContent=[T(m.category),m.format.toUpperCase(),price(m),m.date?new Date(m.date).toLocaleDateString(lang):null].filter(Boolean).join(' · ');
- const actions=$('detailActions');actions.replaceChildren();
+const social=communityUI({lang,T,E,cover,price,showActions,all:()=>[...samples,...entries]});
+const account=E('a',['Мой кабинет','Իմ էջը','My account'][n]);account.href='/market.html?lang='+lang+'&account=1';document.querySelector('nav').append(account);
+function show(m){location.href=social.modelURL(m.id)}
+function showActions(m,actions){
  if(m.mode==='free'){const a=E('a',T('download')+' '+m.format.toUpperCase(),'primary');a.href=file(m);a.download=m.title+'.'+m.format;actions.append(a)}
  if(m.concept){const page=E('a',T('portfolio'),'primary');page.href='/'+lang+'/work/'+m.id+'/';actions.append(page)}
  if(m.builtIn&&!m.concept){const v=E('a',T('view'));v.href='/studio.html?lang='+lang+'&model='+m.id;actions.append(v)}
  if(m.mode==='paid'){if(m.checkout){const buy=E('a',T('buy'),'primary');buy.href=m.checkout;buy.target='_blank';buy.rel='noopener noreferrer';actions.append(buy)}const a=E('a',T('ask'),'primary');a.href='mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent('3Day · '+m.title);actions.append(a);actions.append(E('p',T('paidNote'),'info'))}
- $('detail').showModal()
+
 }
 function draw(){
  grid.replaceChildren();document.querySelectorAll('[data-group]').forEach(b=>{b.classList.toggle('active',b.dataset.group===group);b.setAttribute('aria-pressed',String(b.dataset.group===group))});
@@ -57,12 +57,13 @@ form.onsubmit=async e=>{e.preventDefault();const data=new FormData(form);if(data
  try{const res=await fetch('/api/models',{method:'POST',body:data});const r=await res.json();if(!res.ok){$('result').textContent=T(r.error==='price'?'fields':labels[r.error]?r.error:'storage');if(res.status===401){$('sign').href='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search);$('sign').hidden=false}return}
  entries.unshift(r);form.reset();form.elements.mode.onchange();$('uploader').close();category.value='cats';mode.value='modes';search.value='';profile='';group='community';draw();show(r)}catch{$('result').textContent=T('storage')}finally{$('submit').disabled=false}};
 async function openLanding(){
- const q=new URLSearchParams(location.search), id=q.get('model'), author=q.get('author');
+ const q=new URLSearchParams(location.search), id=q.get('model')||(location.pathname.startsWith('/model/')?location.pathname.split('/')[2]:null), author=q.get('author')||(location.pathname.startsWith('/u/')?location.pathname.split('/')[2]:null);
  if(q.has('publish'))openForm.click();
+ if(!author&&!id&&!q.has('account')){await load();return}
  if(author)profile=author;
  await load();
- while(cursor&&!failed&&(author||(id&&![...samples,...entries].some(m=>m.id===id))))await load();
+ while(cursor&&!failed&&(q.has('account')||author||(id&&![...samples,...entries].some(m=>m.id===id))))await load();
  const model=id&&[...samples,...entries].find(m=>m.id===id);
- if(model)show(model);
+ if(q.has('account'))await social.library();else if(author)await social.author(author);else if(model)await social.model(model);else status.textContent=T('no');
 }
 openLanding();
