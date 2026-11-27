@@ -42,11 +42,16 @@ function values(key, value) {
   ];
 }
 export class StoreLimit extends Error {}
+const migratedDatabases = new WeakSet();
 export async function migrateMetadata(db, bucket) {
+  if (migratedDatabases.has(db)) return true;
   const previous =
     (await db.prepare("SELECT cursor FROM migration WHERE name='r2'").first())
       ?.cursor || "";
-  if (previous === "done") return true;
+  if (previous === "done") {
+    migratedDatabases.add(db);
+    return true;
+  }
   const page = await bucket.list({
     limit: 24,
     ...(previous ? { cursor: previous } : {}),
@@ -77,9 +82,16 @@ export async function migrateMetadata(db, bucket) {
       .bind(next, previous),
   );
   await db.batch(ops.filter(Boolean));
+  if (!page.truncated) migratedDatabases.add(db);
   return !page.truncated;
 }
-export function indexedStore(db, bucket, demos, publicModel) {
+export function indexedStore(
+  db,
+  bucket,
+  demos,
+  publicModel,
+  officialProfile = "",
+) {
   const get = async (key) => {
     if (binary(key)) return bucket.get(key);
     const row = await db
@@ -91,6 +103,52 @@ export function indexedStore(db, bucket, demos, publicModel) {
   return {
     get,
     head: get,
+    async reserveUpload(actor, id, limit) {
+      // Any expired upload has lost the right to commit. Interrupted cleanup is retryable.
+      const expired = await db
+        .prepare(
+          "SELECT id FROM upload_leases WHERE expires<=unixepoch() ORDER BY expires LIMIT 8",
+        )
+        .all();
+      for (const pending of expired.results) {
+        await bucket.delete(["files/" + pending.id, "covers/" + pending.id]);
+        await db
+          .prepare(
+            "DELETE FROM upload_leases WHERE id=? AND expires<=unixepoch()",
+          )
+          .bind(pending.id)
+          .run();
+      }
+      const result = await db
+        .prepare(
+          "INSERT INTO upload_leases(id,actor,expires) SELECT ?,?,unixepoch()+3600 WHERE (SELECT count(*) FROM records WHERE kind='catalog' AND actor=?)+(SELECT count(*) FROM upload_leases WHERE actor=? AND expires>unixepoch())<?",
+        )
+        .bind(id, actor, actor, actor, limit)
+        .run();
+      return result.meta.changes === 1;
+    },
+    async finishUpload(info) {
+      const key = "catalog/" + info.id;
+      const insert = db
+        .prepare(
+          "INSERT INTO records (" +
+            columns +
+            ") SELECT " +
+            placeholders +
+            " FROM upload_leases WHERE id=? AND actor=? AND expires>unixepoch()",
+        )
+        .bind(...values(key, JSON.stringify(info)), info.id, info.profile);
+      const remove = db
+        .prepare(
+          "DELETE FROM upload_leases WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE key=?)",
+        )
+        .bind(info.id, key);
+      const [write] = await db.batch([insert, remove]);
+      return write.meta.changes === 1;
+    },
+    async cancelUpload(id) {
+      await db.prepare("DELETE FROM upload_leases WHERE id=?").bind(id).run();
+    },
     async put(key, value, options = {}) {
       if (binary(key)) return bucket.put(key, value, options);
       const data = values(key, value),
@@ -225,6 +283,13 @@ export function indexedStore(db, bucket, demos, publicModel) {
     async catalog(q) {
       const filters = ["kind='catalog'"],
         args = [];
+      const group = q.get("group");
+      if (group === "official" || group === "community") {
+        filters.push(
+          group === "official" ? "actor IN (?,?)" : "actor NOT IN (?,?)",
+        );
+        args.push("davit", officialProfile);
+      }
       for (const [query, col] of [
         ["author", "actor"],
         ["category", "category"],

@@ -1,9 +1,17 @@
+import { words } from "../public/studio-assets/messages.js";
 import fs from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { locales, pick, localeURL } from "../public/i18n.js";
-import { siteOrigin } from "../config/site.mjs";
+import { siteOrigin, alternates } from "../config/site.mjs";
 import { communityUI } from "../public/community-ui.js";
 const read = (path) => fs.readFile(path, "utf8");
+function replaceRequired(source, pattern, replacement, context) {
+  if (!source.match(pattern))
+    throw Error(
+      "Cannot prerender " + context + ": expected source pattern was missing",
+    );
+  return source.replace(pattern, replacement);
+}
 for (const lang of locales) {
   const dir = ".sites-runtime/pages/" + lang;
   await fs.mkdir(dir, { recursive: true });
@@ -22,23 +30,29 @@ for (const lang of locales) {
       communityUI,
     });
     if (section === "jobs") {
-      w.eval(d.querySelector("script").textContent.replace(/import[^;]+;/, ""));
+      w.eval(
+        replaceRequired(
+          d.querySelector("script").textContent,
+          /import[^;]+;/,
+          "",
+          "jobs imports",
+        ),
+      );
     } else if (section === "market") {
       const original = new Set(d.querySelectorAll("*"));
       const source = await read("public/market-ui.js");
       w.eval(
-        source
-          .replace(/^import[^;]+;/gm, "")
-          .replace(/openLanding\(\);\s*$/, "draw();"),
+        replaceRequired(
+          replaceRequired(source, /^import[^;]+;/gm, "", "market imports"),
+          /openLanding\(\);\s*$/,
+          "draw();",
+          "market entry",
+        ),
       );
       for (const el of d.querySelectorAll("body *"))
         if (!original.has(el) && original.has(el.parentElement))
           el.dataset.prerender = "";
     } else {
-      const source = await read("public/studio-assets/studio.js");
-      const words = w.eval(
-        "(" + source.split("const words = ")[1].split("\n};")[0] + "})",
-      );
       for (const el of d.querySelectorAll("[data-i]"))
         el.textContent = pick(words[el.dataset.i], lang);
       d.title = pick(words.studio, lang) + " · 3Day";
@@ -56,12 +70,17 @@ for (const lang of locales) {
     desc.content = (
       d.querySelector("#sub,.hero p,.footnote")?.textContent || d.title
     ).trim();
-    for (const l of [null, ...locales]) {
-      const a = d.createElement("link");
-      a.rel = l ? "alternate" : "canonical";
-      if (l) a.hreflang = l;
-      a.href = siteOrigin + "/" + (l || lang) + "/" + section + "/";
-      d.head.append(a);
+    const routes = alternates(lang, section + "/");
+    const canonical = d.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = siteOrigin + routes.canonical;
+    d.head.append(canonical);
+    for (const [language, path] of Object.entries(routes.languages)) {
+      const link = d.createElement("link");
+      link.rel = "alternate";
+      link.hreflang = language;
+      link.href = siteOrigin + path;
+      d.head.append(link);
     }
     await fs.writeFile(dir + "/" + section + ".html", dom.serialize());
     dom.window.close();

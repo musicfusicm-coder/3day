@@ -1,4 +1,4 @@
-import { sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 export const records = sqliteTable(
   "records",
   {
@@ -23,3 +23,16 @@ export const migration = sqliteTable("migration", {
   name: text("name").primaryKey(),
   cursor: text("cursor").notNull(),
 });
+
+export const uploadLeases = sqliteTable(
+  "upload_leases",
+  {
+    id: text("id").primaryKey(),
+    actor: text("actor").notNull(),
+    expires: integer("expires").notNull(),
+  },
+  (t) => [
+    index("upload_actor").on(t.actor, t.expires),
+    index("upload_expiry").on(t.expires),
+  ],
+);

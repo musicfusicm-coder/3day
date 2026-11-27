@@ -1,3 +1,4 @@
+import { alternates } from "../../config/site.mjs";
 import Atelier from "../../components/Atelier";
 import { locales, pick } from "../../components/data";
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
@@ -12,10 +13,7 @@ export async function generateMetadata({ params }) {
       ],
       lang,
     ),
-    alternates: {
-      canonical: "/" + lang + "/",
-      languages: Object.fromEntries(locales.map((l) => [l, "/" + l + "/"])),
-    },
+    alternates: alternates(lang, ""),
   };
 }
 export default async function Home({ params }) {

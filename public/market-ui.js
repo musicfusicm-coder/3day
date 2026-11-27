@@ -2,6 +2,16 @@ import { readAPI } from "/api-read.js";
 import { activeLocale, locales, localeURL } from "/i18n.js";
 import { communityUI } from "/community-ui.js";
 const labels = {
+  official: [
+    "Официальные аккаунты",
+    "Official accounts",
+    "Պաշտոնական հաշիվներ",
+  ],
+  contactLimit: [
+    "Лимит контактов. Попробуйте позже.",
+    "Contact limit reached. Try again later.",
+    "Հարցումների սահմանաչափը սպառվել է։ Փորձեք ավելի ուշ։",
+  ],
   quota: [
     "Достигнут лимит публикаций",
     "Upload limit reached",
@@ -242,6 +252,7 @@ const samples = ["faceted-band", "fluted-band"].map((id, i) => ({
   format: "obj",
   category: "jewelry",
   profile: "davit",
+  official: true,
   builtIn: true,
 }));
 samples.unshift({
@@ -257,6 +268,7 @@ samples.unshift({
   profile: "davit",
   mode: "free",
   format: "obj",
+  official: true,
   builtIn: true,
 });
 for (const [id, category, title] of [
@@ -285,6 +297,7 @@ for (const [id, category, title] of [
     mode: "show",
     description: "",
     format: "",
+    official: true,
     builtIn: true,
     concept: true,
   });
@@ -294,7 +307,7 @@ let entries = [],
   cursor = null,
   failed = false,
   busy = false;
-for (const g of ["all", "3Day", "community"]) {
+for (const g of ["all", "official", "community"]) {
   const b = E("button", T(g));
   b.onclick = () => {
     group = g;
@@ -366,7 +379,7 @@ function showActions(m, actions) {
         return;
       }
       if (!res.ok) {
-        a.textContent = T("storage");
+        a.textContent = T(res.status === 429 ? "contactLimit" : "storage");
         return;
       }
       const data = await res.json();
@@ -390,7 +403,7 @@ function draw() {
   const list = [...samples, ...entries].filter(
     (m) =>
       (!profile || profile === m.profile) &&
-      (group === "all" || (group === "3Day" ? m.builtIn : !m.builtIn)) &&
+      (group === "all" || (group === "official" ? m.official : !m.official)) &&
       (category.value === "cats" || category.value === m.category) &&
       (mode.value === "modes" || mode.value === m.mode) &&
       [m.title, m.author, m.description, m.format]
@@ -438,6 +451,7 @@ async function load() {
   draw();
   try {
     const query = new URLSearchParams();
+    if (group !== "all") query.set("group", group);
     if (cursor) query.set("cursor", cursor);
     if (profile) query.set("author", profile);
     if (category.value !== "cats") query.set("category", category.value);
@@ -469,7 +483,7 @@ function refresh() {
   busy = false;
   failed = false;
   draw();
-  if (group !== "3Day") timer = setTimeout(load, 180);
+  timer = setTimeout(load, 180);
 }
 search.oninput = category.onchange = mode.onchange = refresh;
 $("clearAuthor").onclick = () => {

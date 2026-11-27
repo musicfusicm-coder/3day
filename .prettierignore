@@ -6,3 +6,6 @@ out
 public/studio-assets/three.js
 public/studio-assets/rhino.mjs
 package-lock.json
+
+# Generated migration snapshots and immutable SQL history
+drizzle/

@@ -1,4 +1,4 @@
-export {locales,pick} from "../public/i18n.js";
+export { locales, pick } from "../public/i18n.js";
 export const works = [
   {
     id: "hinge",

@@ -8,6 +8,7 @@ const hash = (user) => createHash("sha256").update(user).digest("hex");
 function fixture(legacy = new Map()) {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync("drizzle/0000_catalog.sql", "utf8"));
+  sql.exec(readFileSync("drizzle/0001_upload_leases.sql", "utf8"));
   const DB = {
     prepare(query) {
       const stmt = sql.prepare(query);
@@ -22,8 +23,9 @@ function fixture(legacy = new Map()) {
     batch(ops) {
       sql.exec("BEGIN");
       try {
-        for (const op of ops) op.run();
+        const results = ops.map((op) => op.run());
         sql.exec("COMMIT");
+        return results;
       } catch (e) {
         sql.exec("ROLLBACK");
         throw e;
@@ -38,6 +40,10 @@ function fixture(legacy = new Map()) {
         truncated: keys.length > limit,
         cursor: keys[limit - 1],
       };
+    },
+    put(k, value) {
+      legacy.set(k, value);
+      return { etag: "binary" };
     },
     get(k) {
       return legacy.has(k) ? { text: () => legacy.get(k) } : null;
@@ -59,7 +65,7 @@ function fixture(legacy = new Map()) {
       }),
       { DB, BUCKET, SITE_ORIGIN: origin },
     );
-  return { call, sql };
+  return { call, sql, DB, BUCKET };
 }
 function item(id, author = "owner", i = 0) {
   return {
@@ -254,4 +260,125 @@ test("saved models and report ceilings allow repeated actions on existing record
     ).status,
     200,
   );
+});
+
+test("community ID validation precedes lookup and keeps empty top-level parent valid", async () => {
+  const { call } = fixture(),
+    id = crypto.randomUUID();
+  const post = (body) => call("community/hinge", "buyer", body);
+  for (const body of [
+    { act: "edit", id: id + "a", text: "t" },
+    { act: "remove", id: [] },
+    { act: "report", id: "x".repeat(36) },
+    { act: "confirm", user: "z".repeat(64) },
+    { act: "post", text: "t", name: "u", parent: id + "x" },
+    { act: "post", text: "t", name: "u", parent: 42 },
+  ])
+    assert.equal((await post(body)).status, 400);
+  assert.equal(
+    (await post({ act: "post", name: "u", text: "t", parent: "" })).status,
+    200,
+  );
+  assert.equal(
+    (await post({ act: "post", name: "u", text: "t", parent: id })).status,
+    404,
+  );
+});
+test("contacts share a rolling account limit across models", async () => {
+  const models = Array.from({ length: 11 }, () => item(crypto.randomUUID()));
+  const { call } = fixture(
+    new Map(
+      models.map((m) => [
+        "catalog/" + m.id,
+        JSON.stringify({ ...m, email: "seller@example.test" }),
+      ]),
+    ),
+  );
+  const contact = (m, user) =>
+    call("models/" + m.id + "/contact", user, {}, "POST");
+  for (const m of models.slice(0, 10))
+    assert.equal((await contact(m, "buyer")).status, 200);
+  const full = await contact(models[10], "buyer");
+  assert.equal(full.status, 429);
+  assert.ok(Number(full.headers.get("retry-after")) > 0);
+  assert.equal((await full.json()).email, undefined);
+  assert.equal((await contact(models[10], "other")).status, 200);
+});
+test("expired leases and stranded legacy quota slots recover; committing a listing consumes its slot atomically", async () => {
+  const { indexedStore } = await import("../indexed-store.js");
+  const id = crypto.randomUUID(),
+    next = crypto.randomUUID(),
+    profile = hash("owner"),
+    legacy = new Map(),
+    { DB, BUCKET, sql } = fixture(legacy);
+  const store = indexedStore(DB, BUCKET, new Set(), (v) => v);
+  await store.put("quota/" + profile, JSON.stringify([crypto.randomUUID()]));
+  assert.equal(await store.reserveUpload(profile, id, 1), true);
+  assert.equal(await store.reserveUpload(profile, next, 1), false);
+  legacy.set("files/" + id, "incomplete");
+  sql.prepare("UPDATE upload_leases SET expires=0").run();
+  assert.equal(await store.reserveUpload(profile, next, 1), true);
+  assert.equal(legacy.has("files/" + id), false);
+  assert.equal(await store.finishUpload(item(id)), false);
+  assert.equal(await store.finishUpload(item(next)), true);
+  assert.equal(
+    sql.prepare("SELECT count(*) AS n FROM upload_leases").get().n,
+    0,
+  );
+  assert.equal(
+    await store.reserveUpload(profile, crypto.randomUUID(), 1),
+    false,
+  );
+});
+test("completed migration is cached per binding; a new binding checks its own state", async () => {
+  const { migrateMetadata } = await import("../indexed-store.js");
+  let checks = 0;
+  const binding = () => ({
+    prepare() {
+      checks++;
+      return { first: () => ({ cursor: "done" }) };
+    },
+  });
+  const db = binding();
+  await migrateMetadata(db, {});
+  await migrateMetadata(db, {});
+  await migrateMetadata(binding(), {});
+  assert.equal(checks, 2);
+});
+
+test("official account filter uses the configured profile for both detail and search", async () => {
+  const official = item(crypto.randomUUID(), "alice"),
+    other = {
+      ...item(crypto.randomUUID(), "bob"),
+      author: "3Day",
+      official: true,
+    };
+  const { DB, BUCKET } = fixture(
+    new Map(
+      [official, other].map((row) => [
+        "catalog/" + row.id,
+        JSON.stringify(row),
+      ]),
+    ),
+  );
+  const origin = "https://3day.example";
+  const read = async (suffix) =>
+    (
+      await market(new Request(origin + "/api/models" + suffix), {
+        DB,
+        BUCKET,
+        SITE_ORIGIN: origin,
+        OFFICIAL_PROFILE_ID: official.profile,
+      })
+    ).json();
+  assert.deepEqual(
+    (await read("?group=official")).models.map((m) => m.id),
+    [official.id],
+  );
+  assert.deepEqual(
+    (await read("?group=community")).models.map((m) => m.id),
+    [other.id],
+  );
+  assert.equal((await read("/" + official.id)).official, true);
+  assert.equal((await read("/" + other.id)).official, false);
 });

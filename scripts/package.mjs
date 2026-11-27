@@ -1,3 +1,4 @@
+import { build } from "esbuild";
 import { siteOrigin } from "../config/site.mjs";
 import fs from "node:fs/promises";
 
@@ -7,17 +8,15 @@ await fs.mkdir("dist/.openai", { recursive: true });
 await fs.cp("out", "dist/client", { recursive: true });
 await fs.copyFile(".openai/hosting.json", "dist/.openai/hosting.json");
 await fs.cp("drizzle", "dist/.openai/drizzle", { recursive: true });
-const worker =
-  (await fs.readFile("indexed-store.js", "utf8")) +
-  "\n" +
-  (await fs.readFile("market-worker.js", "utf8")).replace(/^import[^;]+;/, "");
-await fs.writeFile(
-  "dist/server/index.js",
-  worker +
-    "\nexport default {async fetch(request,env){env={...env,SITE_ORIGIN:env.SITE_ORIGIN||" +
-    JSON.stringify(siteOrigin) +
-    '};const u=new URL(request.url); if(request.method==="GET" && ["/u/","/model/"].some(p=>u.pathname.startsWith(p))){u.pathname="/market.html";return env.ASSETS.fetch(new Request(u,request))}return await market(request,env) || env.ASSETS.fetch(request)}};',
-);
+await build({
+  entryPoints: ["worker/entry.js"],
+  outfile: "dist/server/index.js",
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  target: "es2022",
+  define: { "process.env.SITE_ORIGIN": JSON.stringify(siteOrigin) },
+});
 await fs.writeFile(
   "dist/server/wrangler.json",
   JSON.stringify({

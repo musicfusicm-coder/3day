@@ -273,10 +273,10 @@
   <dialog id="modal"></dialog>
   <div id="notice" role="status"></div>
   <script type="module">
-    import {activeLocale, localeURL, pick} from "/i18n.js";
+    import { activeLocale, localeURL, pick } from "/i18n.js";
     const $ = (s) => document.querySelector(s),
       lang = activeLocale(),
-      t = (...a)=>pick(a,lang),
+      t = (...a) => pick(a, lang),
       tr = (a) => (Array.isArray(a) ? t(...a) : a),
       esc = (s) =>
         String(s ?? "").replace(
@@ -632,7 +632,7 @@
     $("#home").href = $("#back").href = "/" + lang + "/";
     $("#language").value = lang;
     $("#language").onchange = (e) =>
-      (location.href = localeURL("jobs",e.target.value));
+      (location.href = localeURL("jobs", e.target.value));
     $("#back").textContent = t("На главную", "Home", "Գլխավոր");
     $("#heading").textContent = t(
       "Вакансии в Армении",
@@ -1392,9 +1392,13 @@
     window.addEventListener("hashchange", () => {
       if (!portfolioPage()) location.reload();
     });
-    if (!location.hash.includes("portfolio=") && !document.getElementById("asof")) {
+    if (
+      !location.hash.includes("portfolio=") &&
+      !document.getElementById("asof")
+    ) {
       const asof = document.createElement("small");
-      asof.id="asof";asof.textContent = t(
+      asof.id = "asof";
+      asof.textContent = t(
         "Подборка собрана 26 ноября 2026 г.",
         "Listings collected 26 November 2026",
         "Ընտրանին կազմվել է 2026 թ. նոյեմբերի 26-ին",
