@@ -1,3 +1,4 @@
+import { indexedStore, migrateMetadata, StoreLimit } from "./indexed-store.js";
 const FORMATS = [
   "obj",
   "stl",
@@ -31,13 +32,9 @@ function imageType(bytes) {
     return "image/png";
   return null;
 }
-function trustedUid(request) {
+function trustedUid(request, env) {
   // Sites supplies and sanitizes this header on its hosted ingress only.
-  if (
-    new URL(request.url).origin !==
-    "https://davit-3d-atelier.tiledstone16.chatgpt.site"
-  )
-    return null;
+  if (new URL(request.url).origin !== env.SITE_ORIGIN) return null;
   return request.headers.get("oai-authenticated-user-id");
 }
 async function profileId(uid) {
@@ -108,7 +105,8 @@ async function manage(request, bucket, uid, id, action) {
   if (request.method === "DELETE") {
     await bucket.delete(["files/" + id, "covers/" + id]);
     await updateQuota(bucket, caller, id, false, 0);
-    await bucket.delete(key);
+    if (bucket.purgeModel) await bucket.purgeModel(id);
+    else await bucket.delete(key);
     return json({ ok: true });
   }
   return json({ error: "method" }, 405);
@@ -137,7 +135,8 @@ async function publish(request, bucket, uid, limit) {
     cover = form.get("cover");
   const title = textField(form, "title", 100),
     author = textField(form, "author", 64),
-    description = textField(form, "description", 800);
+    description = String(form.get("description") || "").trim();
+  if (description.length > 800) return json({ error: "fields" }, 400);
   const mode = textField(form, "mode", 16),
     price = Number(form.get("price")),
     email = textField(form, "email", 200);
@@ -205,6 +204,11 @@ async function publish(request, bucket, uid, limit) {
   if (
     author
       .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[аɑα]/g, "a")
+      .replace(/[уγ]/g, "y")
+      .replace(/ԁ/g, "d")
+      .replace(/з/g, "3")
       .replace(/[^a-z0-9]/gi, "")
       .toLowerCase() === "3day"
   )
@@ -236,35 +240,59 @@ async function publish(request, bucket, uid, limit) {
     });
     await bucket.put(keys[2], JSON.stringify(info));
     return json(info, 201);
-  } catch {
+  } catch (e) {
+    console.error("3Day publication failed", e?.name);
     await bucket.delete(keys);
     await updateQuota(bucket, hash, id, false, limit);
     return json({ error: "storage" }, 503);
   }
 }
+function storageFailure(e) {
+  if (e instanceof StoreLimit) return json({ error: "quota" }, 429);
+  console.error("3Day storage failed", e?.name);
+  return json({ error: "storage" }, 503);
+}
 export async function market(request, env) {
   const url = new URL(request.url);
+  if (!/^\/api\/(models|community)(\/|$)/.test(url.pathname)) return null;
+  if (env.DB) {
+    try {
+      if (!(await migrateMetadata(env.DB, env.BUCKET)))
+        return json({ error: "indexing" }, 503);
+      env = {
+        ...env,
+        BUCKET: indexedStore(env.DB, env.BUCKET, demoModels, publicModel),
+      };
+    } catch (e) {
+      return storageFailure(e);
+    }
+  }
   if (url.pathname.startsWith("/api/community/")) {
     try {
       return (await social(request, env)) || json({ error: "missing" }, 404);
-    } catch {
-      return json({ error: "storage" }, 503);
+    } catch (e) {
+      return storageFailure(e);
     }
   }
   if (!/^\/api\/models(?:\/|$)/.test(url.pathname)) return null;
   const bucket = env.BUCKET || env.FILES;
   if (!bucket) return json({ error: "storage" }, 503);
-  const uid = trustedUid(request);
+  const uid = trustedUid(request, env);
   try {
     if (url.pathname === "/api/models") {
       if (request.method === "POST")
-        return publish(
+        return await publish(
           request,
           bucket,
           uid,
           Number(env.MODEL_UPLOAD_LIMIT) || 20,
         );
       if (request.method !== "GET") return json({ error: "method" }, 405);
+      if (bucket.catalog)
+        return json({
+          ...(await bucket.catalog(url.searchParams)),
+          signedIn: !!uid,
+        });
       const cursor = url.searchParams.get("cursor");
       const page = await bucket.list({
         prefix: "catalog/",
@@ -305,14 +333,17 @@ export async function market(request, env) {
           ? obj.httpMetadata?.contentType || "image/png"
           : "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, max-age=600",
+      "Cache-Control":
+        type === "cover"
+          ? "private, max-age=31536000, immutable"
+          : "private, max-age=600",
     };
     if (type === "file")
       headers["Content-Disposition"] =
         'attachment; filename="model-' + id + "." + info.format + '"';
     return new Response(obj.body, { headers });
-  } catch {
-    return json({ error: "storage" }, 503);
+  } catch (e) {
+    return storageFailure(e);
   }
 }
 
@@ -331,7 +362,7 @@ async function social(request, env) {
   const id = match[1],
     bucket = env.BUCKET;
   if (!bucket) return json({ error: "storage" }, 503);
-  const uid = trustedUid(request);
+  const uid = trustedUid(request, env);
   const person = uid
     ? Array.from(
         new Uint8Array(
@@ -396,6 +427,7 @@ async function social(request, env) {
     savedKey = "saves/" + person + "/" + id;
   const get = async (k) => (await bucket.get(k))?.json();
   async function rows(kind) {
+    if (bucket.rows) return bucket.rows(id, kind);
     let cursor;
     const result = [];
     do {
@@ -412,13 +444,23 @@ async function social(request, env) {
   const orderKey = prefix + "orders/" + person,
     order = person ? await get(orderKey) : null;
   if (request.method === "GET") {
-    const [comments, reviews, orders, saved] = await Promise.all([
-      rows("comments"),
-      rows("reviews"),
+    const discussion = async (kind) =>
+      bucket.discussion
+        ? bucket.discussion(id, kind, url.searchParams.get(kind))
+        : { items: await rows(kind), next: null };
+    const [commentPage, reviewPage, orders, saved, rating] = await Promise.all([
+      discussion("comments"),
+      discussion("reviews"),
       owner ? rows("orders") : [],
       person ? bucket.head(savedKey) : null,
+      bucket.rating ? bucket.rating(id) : null,
     ]);
+    const comments = commentPage.items,
+      reviews = reviewPage.items;
     return json({
+      nextComments: commentPage.next,
+      nextReviews: reviewPage.next,
+      rating,
       signedIn: !!person,
       owner,
       saved: !!saved,
@@ -482,11 +524,15 @@ async function social(request, env) {
     for (const who of new Set([model.profile, replyTo]))
       if (who && who !== person)
         await bucket.put("inbox/" + who + "/" + id, time);
-  } else if (["edit", "report"].includes(b.act)) {
+  } else if (["edit", "report", "remove"].includes(b.act)) {
     const key = prefix + "comments/" + str(b.id, 36),
       old = await get(key);
     if (!old) return json({ error: "missing" }, 404);
-    if (b.act === "edit") {
+    if (b.act === "remove") {
+      if (!owner && old.user !== person)
+        return json({ error: "forbidden" }, 403);
+      await bucket.delete(key);
+    } else if (b.act === "edit") {
       if (old.user !== person || !body)
         return json({ error: "forbidden" }, 403);
       await bucket.put(

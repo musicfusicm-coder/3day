@@ -1,152 +1,153 @@
+import { readAPI } from "/api-read.js";
+import { activeLocale, locales, localeURL } from "/i18n.js";
 import { communityUI } from "/community-ui.js";
 const labels = {
   quota: [
     "Достигнут лимит публикаций",
-    "Հրապարակումների սահմանաչափը սպառվել է",
     "Upload limit reached",
+    "Հրապարակումների սահմանաչափը սպառվել է",
   ],
   reserved: [
     "Выберите другое имя автора",
-    "Ընտրեք այլ հեղինակային անուն",
     "Choose another author name",
+    "Ընտրեք այլ հեղինակային անուն",
   ],
-  product: ["Предметный дизайн", "Առարկայական դիզայն", "Product design"],
-  architecture: ["Архитектура", "Ճարտարապետություն", "Architecture"],
+  product: ["Предметный дизайн", "Product design", "Առարկայական դիզայն"],
+  architecture: ["Архитектура", "Architecture", "Ճարտարապետություն"],
   interiors: [
     "Интерьеры и мебель",
-    "Ինտերիեր և կահույք",
     "Interiors and furniture",
+    "Ինտերիեր և կահույք",
   ],
-  games: ["Игровые ассеты", "Խաղային ռեսուրսներ", "Game assets"],
-  characters: ["Персонажи", "Կերպարներ", "Characters"],
-  printing: ["3D-печать", "3D տպագրություն", "3D printing"],
+  games: ["Игровые ассеты", "Game assets", "Խաղային ռեսուրսներ"],
+  characters: ["Персонажи", "Characters", "Կերպարներ"],
+  printing: ["3D-печать", "3D printing", "3D տպագրություն"],
   checkout: [
     "Ссылка для покупки · Gumroad, Payhip или Lemon Squeezy (по желанию)",
-    "Գնման հղում · Gumroad, Payhip կամ Lemon Squeezy (ըստ ցանկության)",
     "Checkout link · Gumroad, Payhip or Lemon Squeezy (optional)",
+    "Գնման հղում · Gumroad, Payhip կամ Lemon Squeezy (ըստ ցանկության)",
   ],
-  buy: ["Купить у автора", "Գնել հեղինակից", "Buy from creator"],
+  buy: ["Купить у автора", "Buy from creator", "Գնել հեղինակից"],
   checkoutInvalid: [
     "Введите ссылку HTTPS на товар в Gumroad, Payhip или Lemon Squeezy.",
-    "Նշիր Gumroad, Payhip կամ Lemon Squeezy ապրանքի HTTPS հղումը։",
     "Enter an HTTPS product link on Gumroad, Payhip or Lemon Squeezy.",
+    "Նշիր Gumroad, Payhip կամ Lemon Squeezy ապրանքի HTTPS հղումը։",
   ],
-  title: ["3D-модели", "3D մոդելներ", "3D models"],
-  portfolio: ["Портфолио", "Պորտֆոլիո", "Portfolio"],
-  tools: ["Мастерская", "Արհեստանոց", "Studio"],
+  title: ["3D-модели", "3D models", "3D մոդելներ"],
+  portfolio: ["Портфолио", "Portfolio", "Պորտֆոլիո"],
+  tools: ["Мастерская", "Studio", "Արհեստանոց"],
   intro: [
     "Работы студии 3Day и независимых авторов. Выбирай модель, изучай геометрию или публикуй свой проект.",
-    "3Day-ի և անկախ հեղինակների աշխատանքները։ Ընտրիր մոդել, ուսումնասիրիր կառուցվածքը կամ հրապարակիր քո նախագիծը։",
     "Explore models by 3Day and independent creators. Inspect a design or publish your own project.",
+    "3Day-ի և անկախ հեղինակների աշխատանքները։ Ընտրիր մոդել, ուսումնասիրիր կառուցվածքը կամ հրապարակիր քո նախագիծը։",
   ],
-  publish: ["Опубликовать модель", "Հրապարակել մոդել", "Publish a model"],
+  publish: ["Опубликовать модель", "Publish a model", "Հրապարակել մոդել"],
   search: [
     "Найти модель или автора",
-    "Որոնել մոդել կամ հեղինակ",
     "Search models or authors",
+    "Որոնել մոդել կամ հեղինակ",
   ],
-  cat: ["Категория", "Բաժին", "Category"],
-  avail: ["Доступ", "Հասանելիություն", "Access"],
-  cats: ["Все категории", "Բոլոր բաժինները", "All categories"],
-  modes: ["Любой доступ", "Բոլոր տարբերակները", "All access types"],
-  all: ["Все модели", "Բոլոր մոդելները", "All models"],
-  community: ["Сообщество", "Համայնք", "Community"],
-  jewelry: ["Украшения", "Զարդեր", "Jewelry"],
-  mechanical: ["Механика", "Մեխանիկա", "Mechanical"],
-  organic: ["Органика", "Օրգանական", "Organic"],
-  other: ["Другое", "Այլ", "Other"],
-  free: ["Бесплатно", "Անվճար", "Free"],
-  show: ["Только просмотр", "Միայն դիտում", "Showcase"],
-  paid: ["Продажа", "Վաճառք", "For sale"],
-  more: ["Загрузить ещё", "Բեռնել ավելին", "Load more"],
+  cat: ["Категория", "Category", "Բաժին"],
+  avail: ["Доступ", "Access", "Հասանելիություն"],
+  cats: ["Все категории", "All categories", "Բոլոր բաժինները"],
+  modes: ["Любой доступ", "All access types", "Բոլոր տարբերակները"],
+  all: ["Все модели", "All models", "Բոլոր մոդելները"],
+  community: ["Сообщество", "Community", "Համայնք"],
+  jewelry: ["Украшения", "Jewelry", "Զարդեր"],
+  mechanical: ["Механика", "Mechanical", "Մեխանիկա"],
+  organic: ["Органика", "Organic", "Օրգանական"],
+  other: ["Другое", "Other", "Այլ"],
+  free: ["Бесплатно", "Free", "Անվճար"],
+  show: ["Только просмотр", "Showcase", "Միայն դիտում"],
+  paid: ["Продажа", "For sale", "Վաճառք"],
+  more: ["Загрузить ещё", "Load more", "Բեռնել ավելին"],
   modelFile: [
     "Файл модели · OBJ, STL, GLB, 3DM, STEP, PLY, FBX, BLEND, 3MF · до 32 МБ",
-    "Մոդելի ֆայլ · OBJ, STL, GLB, 3DM, STEP, PLY, FBX, BLEND, 3MF · մինչև 32 ՄԲ",
     "Model file · OBJ, STL, GLB, 3DM, STEP, PLY, FBX, BLEND, 3MF · up to 32 MB",
+    "Մոդելի ֆայլ · OBJ, STL, GLB, 3DM, STEP, PLY, FBX, BLEND, 3MF · մինչև 32 ՄԲ",
   ],
   photo: [
     "Обложка · JPG или PNG · до 3 МБ",
-    "Շապիկ · JPG կամ PNG · մինչև 3 ՄԲ",
     "Cover · JPG or PNG · up to 3 MB",
+    "Շապիկ · JPG կամ PNG · մինչև 3 ՄԲ",
   ],
   visibility: [
     "Обложку и имя автора увидят посетители каталога. Исходный файл доступен для скачивания только в бесплатном режиме.",
-    "Կատալոգում երևում են շապիկը և հեղինակի անունը։ Սկզբնաղբյուր ֆայլը ներբեռնելի է միայն անվճար ռեժիմում։",
     "Visitors can see your cover and display name. Source files are downloadable for free listings only.",
+    "Կատալոգում երևում են շապիկը և հեղինակի անունը։ Սկզբնաղբյուր ֆայլը ներբեռնելի է միայն անվճար ռեժիմում։",
   ],
-  name: ["Название работы", "Անվանում", "Model title"],
-  author: ["Имя автора", "Հեղինակի անուն", "Author name"],
+  name: ["Название работы", "Model title", "Անվանում"],
+  author: ["Имя автора", "Author name", "Հեղինակի անուն"],
   desc: [
     "Описание и размеры",
-    "Նկարագրություն և չափսեր",
     "Description and dimensions",
+    "Նկարագրություն և չափսեր",
   ],
-  price: ["Цена в драмах (AMD)", "Գին դրամով (AMD)", "Price in AMD"],
+  price: ["Цена в драмах (AMD)", "Price in AMD", "Գին դրամով (AMD)"],
   email: [
     "Публичный email для запросов",
-    "Հանրային էլ․ հասցե հարցումների համար",
     "Public email for inquiries",
+    "Հանրային էլ․ հասցե հարցումների համար",
   ],
   paidNote: [
     "Покупку и передачу файла оформляет автор через свою страницу продажи или по email.",
-    "Հեղինակը կազմակերպում է վճարումը և ֆայլի տրամադրումը վաճառքի իր էջով կամ էլ․ փոստով։",
     "The creator handles payment and file delivery through their checkout page or by email.",
+    "Հեղինակը կազմակերպում է վճարումը և ֆայլի տրամադրումը վաճառքի իր էջով կամ էլ․ փոստով։",
   ],
-  sign: ["Войти через ChatGPT", "Մուտք ChatGPT-ով", "Sign in with ChatGPT"],
-  download: ["Скачать", "Ներբեռնել", "Download"],
-  view: ["Открыть в 3D", "Բացել 3D դիտիչում", "Open in 3D"],
-  ask: ["Связаться с продавцом", "Կապվել վաճառողի հետ", "Contact seller"],
-  close: ["Закрыть", "Փակել", "Close"],
-  found: ["Моделей", "Մոդելներ", "Models"],
+  sign: ["Войти через ChatGPT", "Sign in with ChatGPT", "Մուտք ChatGPT-ով"],
+  download: ["Скачать", "Download", "Ներբեռնել"],
+  view: ["Открыть в 3D", "Open in 3D", "Բացել 3D դիտիչում"],
+  ask: ["Связаться с продавцом", "Contact seller", "Կապվել վաճառողի հետ"],
+  close: ["Закрыть", "Close", "Փակել"],
+  found: ["Моделей", "Models", "Մոդելներ"],
   no: [
     "По заданным фильтрам моделей пока нет.",
-    "Ընտրված որոնմամբ մոդելներ չկան։",
     "No models match these filters.",
+    "Ընտրված որոնմամբ մոդելներ չկան։",
   ],
   auth: [
     "Для публикации войди в аккаунт.",
-    "Հրապարակելու համար մուտք գործիր։",
     "Sign in to publish.",
+    "Հրապարակելու համար մուտք գործիր։",
   ],
-  loading: ["Загрузка…", "Բեռնում…", "Loading…"],
+  loading: ["Загрузка…", "Loading…", "Բեռնում…"],
   storage: [
     "Каталог сообщества временно недоступен.",
-    "Համայնքի կատալոգը ժամանակավորապես անհասանելի է։",
     "Community catalog temporarily unavailable.",
+    "Համայնքի կատալոգը ժամանակավորապես անհասանելի է։",
   ],
-  retry: ["Повторить", "Կրկնել", "Retry"],
+  retry: ["Повторить", "Retry", "Կրկնել"],
   fields: [
     "Проверь поля и формат файла.",
-    "Ստուգիր դաշտերը և ֆայլի ձևաչափը։",
     "Check your fields and file format.",
+    "Ստուգիր դաշտերը և ֆայլի ձևաչափը։",
   ],
   cover: [
     "Выбери обложку JPG или PNG.",
-    "Ընտրիր JPG կամ PNG շապիկ։",
     "Choose a JPG or PNG cover.",
+    "Ընտրիր JPG կամ PNG շապիկ։",
   ],
   size: [
     "Файл превышает указанный размер.",
-    "Ֆայլը գերազանցում է նշված չափը։",
     "The file exceeds the indicated size.",
+    "Ֆայլը գերազանցում է նշված չափը։",
   ],
-  clear: ["Сбросить автора", "Մաքրել հեղինակին", "Clear author"],
-  facet: ["Гранёная шинка", "Բազմանիստ մատանի", "Faceted band"],
-  flute: ["Рифлёная шинка", "Կողավոր մատանի", "Fluted band"],
+  clear: ["Сбросить автора", "Clear author", "Մաքրել հեղինակին"],
+  facet: ["Гранёная шинка", "Faceted band", "Բազմանիստ մատանի"],
+  flute: ["Рифлёная шинка", "Fluted band", "Կողավոր մատանի"],
   facetDesc: [
     "Учебная сеточная модель с 16 гранями и фасками. Внутренний диаметр 17 мм. Единицы OBJ — миллиметры.",
-    "16 նիստերով ուսումնական ցանցային մոդել։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
     "Practice mesh with 16 facets and bevels. Inner diameter 17 mm. OBJ coordinates are in millimetres.",
+    "16 նիստերով ուսումնական ցանցային մոդել։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
   ],
   fluteDesc: [
     "Учебная сеточная модель с волнообразным рельефом. Внутренний диаметр 17 мм. Единицы OBJ — миллиметры.",
-    "Ուսումնական ցանցային մոդել՝ ալիքաձև մակերեսով։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
     "Practice mesh with a fluted surface. Inner diameter 17 mm. OBJ coordinates are in millimetres.",
+    "Ուսումնական ցանցային մոդել՝ ալիքաձև մակերեսով։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
   ],
 };
-const locale = new URLSearchParams(location.search).get("lang") || "ru",
-  lang = ["ru", "hy", "en"].includes(locale) ? locale : "ru",
-  n = ["ru", "hy", "en"].indexOf(lang);
+const lang = activeLocale(),
+  n = locales.indexOf(lang);
 const T = (k) => labels[k]?.[n] || k,
   $ = (id) => document.getElementById(id),
   E = (tag, txt, cl) => {
@@ -155,6 +156,7 @@ const T = (k) => labels[k]?.[n] || k,
     if (cl) e.className = cl;
     return e;
   };
+document.querySelectorAll("[data-prerender]").forEach((el) => el.remove());
 document.documentElement.lang = lang;
 document.title = T("title") + " — 3Day";
 document
@@ -162,13 +164,16 @@ document
   .forEach((el) => (el.textContent = T(el.dataset.t)));
 $("brand").href = "/" + lang + "/";
 $("work").href = "/" + lang + "/work/";
-$("studio").href = "/studio.html?lang=" + lang;
+$("studio").href = "/" + lang + "/studio/";
 const language = $("language");
-for (const l of ["ru", "hy", "en"])
-  language.add(new Option(l.toUpperCase(), l));
+
 language.value = lang;
 language.onchange = () => {
   const url = new URL(location.href);
+  if (!/^\/(model|u)\//.test(url.pathname)) {
+    location.href = localeURL("market", language.value, url);
+    return;
+  }
   url.searchParams.set("lang", language.value);
   location.href = url;
 };
@@ -191,8 +196,8 @@ const categories = [
   modes = ["show", "free", "paid"];
 const options = (select, keys) =>
   keys.forEach((k) => select.add(new Option(T(k), k)));
-document.querySelector('nav a[href="#catalog"]').href =
-  "/market.html?lang=" + lang + "#catalog";
+document.querySelector('nav a[data-t="title"]').href =
+  "/" + lang + "/market/" + "#catalog";
 const shell = document.querySelector("main");
 const hero = E("section", null, "hero"),
   wrap = E("div", null, "wrap");
@@ -242,11 +247,11 @@ const samples = ["faceted-band", "fluted-band"].map((id, i) => ({
 samples.unshift({
   id: "twist-vase",
   category: "product",
-  title: ["Спиральная ваза", "Պարուրաձև ծաղկաման", "Twist vase"][n],
+  title: ["Спиральная ваза", "Twist vase", "Պարուրաձև ծաղկաման"][n],
   description: [
     "Гранёная полая ваза с закрученным профилем.",
-    "Նիստավոր սնամեջ ծաղկաման՝ ոլորված պրոֆիլով։",
     "A hollow faceted vase with a twisted profile.",
+    "Նիստավոր սնամեջ ծաղկաման՝ ոլորված պրոֆիլով։",
   ][n],
   author: "3Day",
   profile: "davit",
@@ -258,17 +263,17 @@ for (const [id, category, title] of [
   [
     "enclosure",
     "product",
-    ["Промышленный корпус", "Արդյունաբերական պատյան", "Industrial enclosure"],
+    ["Промышленный корпус", "Industrial enclosure", "Արդյունաբերական պատյան"],
   ],
   [
     "sculpture",
     "organic",
-    ["Пластика формы", "Ձևի ուսումնասիրություն", "Study in form"],
+    ["Пластика формы", "Study in form", "Ձևի ուսումնասիրություն"],
   ],
   [
     "hinge",
     "mechanical",
-    ["Прецизионный шарнир", "Ճշգրիտ ծխնի", "Precision hinge"],
+    ["Прецизионный шарнир", "Precision hinge", "Ճշգրիտ ծխնի"],
   ],
 ])
   samples.push({
@@ -294,7 +299,7 @@ for (const g of ["all", "3Day", "community"]) {
   b.onclick = () => {
     group = g;
     profile = "";
-    draw();
+    refresh();
   };
   b.dataset.group = g;
   $("groups").append(b);
@@ -318,8 +323,8 @@ const social = communityUI({
   showActions,
   all: () => [...samples, ...entries],
 });
-const account = E("a", ["Мой кабинет", "Իմ էջը", "My account"][n]);
-account.href = "/market.html?lang=" + lang + "&account=1";
+const account = E("a", ["Мой кабинет", "My account", "Իմ էջը"][n]);
+account.href = "/" + lang + "/market/?account=1";
 document.querySelector("nav").append(account);
 function show(m) {
   location.href = social.modelURL(m.id);
@@ -338,7 +343,7 @@ function showActions(m, actions) {
   }
   if (m.builtIn && !m.concept) {
     const v = E("a", T("view"));
-    v.href = "/studio.html?lang=" + lang + "&model=" + m.id;
+    v.href = "/" + lang + "/studio/?model=" + m.id;
     actions.append(v);
   }
   if (m.mode === "paid") {
@@ -424,32 +429,52 @@ function draw() {
     grid.append(b);
   }
 }
+let generation = 0;
 async function load() {
+  const version = generation;
   if (busy) return;
   busy = true;
   failed = false;
   draw();
   try {
-    const res = await fetch(
-      "/api/models" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
-    );
+    const query = new URLSearchParams();
+    if (cursor) query.set("cursor", cursor);
+    if (profile) query.set("author", profile);
+    if (category.value !== "cats") query.set("category", category.value);
+    if (mode.value !== "modes") query.set("mode", mode.value);
+    if (search.value.trim()) query.set("q", search.value.trim());
+    const res = await readAPI("/api/models?" + query);
     if (!res.ok) throw Error();
     const data = await res.json();
+    if (version !== generation) return;
     entries = [
       ...new Map([...entries, ...data.models].map((m) => [m.id, m])).values(),
     ].sort((a, b) => b.date.localeCompare(a.date));
     cursor = data.next;
   } catch {
-    failed = true;
+    if (version === generation) failed = true;
   } finally {
-    busy = false;
-    draw();
+    if (version === generation) {
+      busy = false;
+      draw();
+    }
   }
 }
-search.oninput = category.onchange = mode.onchange = draw;
+let timer;
+function refresh() {
+  clearTimeout(timer);
+  generation++;
+  entries = [];
+  cursor = null;
+  busy = false;
+  failed = false;
+  draw();
+  if (group !== "3Day") timer = setTimeout(load, 180);
+}
+search.oninput = category.onchange = mode.onchange = refresh;
 $("clearAuthor").onclick = () => {
   profile = "";
-  draw();
+  refresh();
 };
 loadButton.onclick = load;
 for (const close of document.querySelectorAll(".close")) {
@@ -528,7 +553,7 @@ async function openLanding() {
       return;
     }
     try {
-      const r = await fetch("/api/models/" + encodeURIComponent(id));
+      const r = await readAPI("/api/models/" + encodeURIComponent(id));
       if (r.ok) {
         await social.model(await r.json());
         return;
@@ -539,20 +564,14 @@ async function openLanding() {
     }
     return;
   }
-  if (author) profile = author;
-  await load();
-  while (
-    cursor &&
-    !failed &&
-    (q.has("account") ||
-      author ||
-      (id && ![...samples, ...entries].some((m) => m.id === id)))
-  )
+  if (q.has("account")) {
+    await social.library();
+    return;
+  }
+  profile = author;
+  do {
     await load();
-  const model = id && [...samples, ...entries].find((m) => m.id === id);
-  if (q.has("account")) await social.library();
-  else if (author) await social.author(author);
-  else if (model) await social.model(model);
-  else status.textContent = T("no");
+  } while (cursor && !failed);
+  if (!failed) await social.author(author);
 }
 openLanding();

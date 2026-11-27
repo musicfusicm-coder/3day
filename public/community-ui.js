@@ -1,3 +1,4 @@
+import { readAPI } from "./api-read.js";
 export function communityUI({ lang, T, E, cover, price, showActions, all }) {
   const t = (ru, hy, en) => ({ ru, hy, en })[lang],
     modelURL = (id) => "/model/" + encodeURIComponent(id) + "?lang=" + lang,
@@ -21,7 +22,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     return input;
   };
   const request = async (path, body) => {
-    const r = await fetch(
+    const r = await readAPI(
       "/api/community/" + path,
       body
         ? {
@@ -31,7 +32,14 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
           }
         : {},
     );
-    if (!r.ok) throw Error(r.status === 401 ? T("auth") : T("storage"));
+    if (!r.ok)
+      throw Error(
+        r.status === 401
+          ? T("auth")
+          : r.status === 429
+            ? t("Достигнут лимит", "Սահմանաչափը սպառվել է", "Limit reached")
+            : T("storage"),
+      );
     return r.json();
   };
   const share = () =>
@@ -55,7 +63,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     note = E("p", null, "info");
     note.setAttribute("role", "status");
     root.append(
-      link("‹ " + T("title"), "/market.html?lang=" + lang),
+      link("‹ " + T("title"), "/" + lang + "/market/"),
       E("h1", title),
       note,
     );
@@ -188,10 +196,16 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
         hero.append(edit);
       }
       for (const m of models.filter((m) => m.mode === "paid")) {
-        const data = await request(m.id);
-        reviews.push(
-          ...data.reviews.map((r) => ({ ...r, title: m.title, id: m.id })),
-        );
+        let cursor;
+        do {
+          const data = await request(
+            m.id + "?reviews=" + encodeURIComponent(cursor || ""),
+          );
+          cursor = data.nextReviews;
+          reviews.push(
+            ...data.reviews.map((r) => ({ ...r, title: m.title, id: m.id })),
+          );
+        } while (cursor);
       }
       hero.append(E("p", score(reviews)));
       if (active === 2) draw(2);
@@ -224,10 +238,19 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     root.append(grid);
     const panel = E("section");
     root.append(panel);
+    let commentCursor = "",
+      reviewCursor = "";
     async function draw() {
       let s;
       try {
-        s = await request(m.id);
+        s = await request(
+          m.id +
+            "?" +
+            new URLSearchParams({
+              comments: commentCursor,
+              reviews: reviewCursor,
+            }),
+        );
       } catch (err) {
         panel.replaceChildren(E("p", err.message), action(T("retry"), draw));
         return;
@@ -264,7 +287,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
                 );
                 f.onsubmit = async (e) => {
                   e.preventDefault();
-                  const r = await fetch(api, {
+                  const r = await readAPI(api, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -292,8 +315,8 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
                   )
                 )
                   return;
-                const r = await fetch(api, { method: "DELETE" });
-                if (r.ok) location.href = "/market.html?lang=" + lang;
+                const r = await readAPI(api, { method: "DELETE" });
+                if (r.ok) location.href = "/" + lang + "/market/";
                 else note.textContent = T("storage");
               },
             ),
@@ -307,7 +330,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
                 "Report model",
               ),
               async () => {
-                const r = await fetch(api + "/report", { method: "POST" });
+                const r = await readAPI(api + "/report", { method: "POST" });
                 note.textContent = r.ok
                   ? t(
                       "Жалоба отправлена",
@@ -411,9 +434,9 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
           row.append(
             link(
               t("Открыть ракурс", "Բացել տեսանկյունը", "Open viewpoint"),
-              "/studio.html?lang=" +
+              "/" +
                 lang +
-                "&model=" +
+                "/studio/?model=" +
                 m.id +
                 "&angle=" +
                 c.angle.join(","),
@@ -446,6 +469,21 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
               }),
             );
         }
+        if (c.mine || s.owner)
+          row.append(
+            action(t("Удалить", "Ջնջել", "Delete"), async () => {
+              if (
+                confirm(
+                  t(
+                    "Удалить комментарий?",
+                    "Ջնջե՞լ մեկնաբանությունը։",
+                    "Delete comment?",
+                  ),
+                )
+              )
+                await send({ act: "remove", id: c.id });
+            }),
+          );
         thread.append(row);
       }
       panel.append(
@@ -453,9 +491,32 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
           "h2",
           t("Отзывы покупателей", "Գնորդների կարծիքներ", "Buyer reviews"),
         ),
-        E("p", score(s.reviews)),
+        E(
+          "p",
+          s.rating?.count
+            ? "★ " + s.rating.average.toFixed(1) + " · " + s.rating.count
+            : score(s.reviews),
+        ),
       );
       s.reviews.forEach((r) => panel.append(feedback(r)));
+      const pager = (container, cursor, next, set) => {
+        if (next)
+          container.append(
+            action(T("more"), () => {
+              set(next);
+              draw();
+            }),
+          );
+        if (cursor)
+          container.append(
+            action(t("К последним", "Դեպի վերջինները", "Show newest"), () => {
+              set("");
+              draw();
+            }),
+          );
+      };
+      pager(thread, commentCursor, s.nextComments, (v) => (commentCursor = v));
+      pager(panel, reviewCursor, s.nextReviews, (v) => (reviewCursor = v));
       if (m.mode === "paid" && s.signedIn && !s.owner) {
         const f = E("form"),
           name = field(T("author")),
@@ -524,6 +585,18 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     const root = page(t("Мой кабинет", "Իմ էջը", "My account"));
     try {
       const me = await request("me");
+      const models = new Map(all().map((m) => [m.id, m]));
+      const missing = [...new Set([...me.saved, ...me.inbox])].filter(
+        (id) => !models.has(id),
+      );
+      for (let i = 0; i < missing.length; i += 32) {
+        const res = await fetch(
+          "/api/models?ids=" +
+            encodeURIComponent(missing.slice(i, i + 32).join(",")),
+        );
+        if (!res.ok) throw Error(T("storage"));
+        for (const m of (await res.json()).models) models.set(m.id, m);
+      }
       for (const [title, ids] of [
         [
           t("Сохранённые работы", "Պահված աշխատանքներ", "Saved works"),
@@ -540,7 +613,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
       ]) {
         root.append(E("h2", title));
         const grid = E("div", null, "grid");
-        all()
+        Array.from(models.values())
           .filter((m) => ids.includes(m.id))
           .forEach((m) => grid.append(card(m)));
         root.append(grid.children.length ? grid : E("p", "—"));

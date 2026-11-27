@@ -1,84 +1,83 @@
+import { activeLocale, pick, localeURL } from "../i18n.js";
 import { inputScaleMillimeters, exportScaleFromMillimeters } from "./units.js";
 import * as T from "./three.js";
 const words = {
-  studio: ["3D-мастерская", "3D աշխատանոց", "3D studio"],
-  open: ["Открыть OBJ", "Բացել OBJ", "Open OBJ"],
-  home: ["Главная", "Գլխավոր", "Home"],
+  studio: ["3D-мастерская", "3D studio", "3D աշխատանոց"],
+  open: ["Открыть OBJ", "Open OBJ", "Բացել OBJ"],
+  home: ["Главная", "Home", "Գլխավոր"],
   drag: [
     "Перетащите для вращения · прокрутите для приближения",
-    "Քաշեք՝ պտտելու համար",
     "Drag to rotate · scroll to zoom",
+    "Քաշեք՝ պտտելու համար",
   ],
-  fit: ["Вписать", "Տեղավորել", "Fit view"],
-  solid: ["Поверхность", "Մակերես", "Solid"],
-  wire: ["Сетка", "Ցանց", "Wireframe"],
-  model: ["Параметры модели", "Մոդելի պարամետրեր", "Model settings"],
-  unit: ["Единицы исходного OBJ", "Բնօրինակ OBJ-ի միավորը", "Source OBJ units"],
-  scale: ["Масштаб, %", "Մասշտաբ, %", "Scale, %"],
-  turn: ["Поворот вокруг Z, °", "Շրջում Z առանցքի շուրջ, °", "Z rotation, °"],
-  bounds: ["Габариты, мм", "Չափեր, մմ", "Dimensions, mm"],
-  faces: ["Треугольники", "Եռանկյուններ", "Triangles"],
-  export: ["Экспорт", "Արտահանում", "Export"],
-  download: ["Скачать модель", "Ներբեռնել մոդելը", "Download model"],
-  format: ["Формат файла", "Ֆայլի ձևաչափ", "File format"],
+  fit: ["Вписать", "Fit view", "Տեղավորել"],
+  solid: ["Поверхность", "Solid", "Մակերես"],
+  wire: ["Сетка", "Wireframe", "Ցանց"],
+  model: ["Параметры модели", "Model settings", "Մոդելի պարամետրեր"],
+  unit: ["Единицы исходного OBJ", "Source OBJ units", "Բնօրինակ OBJ-ի միավորը"],
+  scale: ["Масштаб, %", "Scale, %", "Մասշտաբ, %"],
+  turn: ["Поворот вокруг Z, °", "Z rotation, °", "Շրջում Z առանցքի շուրջ, °"],
+  bounds: ["Габариты, мм", "Dimensions, mm", "Չափեր, մմ"],
+  faces: ["Треугольники", "Triangles", "Եռանկյուններ"],
+  export: ["Экспорт", "Export", "Արտահանում"],
+  download: ["Скачать модель", "Download model", "Ներբեռնել մոդելը"],
+  format: ["Формат файла", "File format", "Ֆայլի ձևաչափ"],
   local: [
     "Файл обрабатывается на устройстве. Экспорт без ограничений по количеству. Импорт OBJ переносит геометрию.",
-    "Ֆայլը մշակվում է ձեր սարքում։ Արտահանումների քանակն անսահմանափակ է։ OBJ-ից ներմուծվում է երկրաչափությունը։",
     "Files are processed on your device. Export as often as you like. OBJ import reads geometry.",
+    "Ֆայլը մշակվում է ձեր սարքում։ Արտահանումների քանակն անսահմանափակ է։ OBJ-ից ներմուծվում է երկրաչափությունը։",
   ],
   glb: [
     "Модель для веб-просмотра. Размеры записываются в метрах.",
-    "Մոդել՝ վեբ դիտման համար։ Չափերը պահպանվում են մետրերով։",
     "Web-ready mesh, stored in metres.",
+    "Մոդել՝ վեբ դիտման համար։ Չափերը պահպանվում են մետրերով։",
   ],
   stl: [
     "Бинарная сетка. При импорте выберите миллиметры.",
-    "Երկուական ցանց։ Ներմուծելիս ընտրեք միլիմետր։",
     "Binary mesh. Choose millimetres when opening the STL.",
+    "Երկուական ցանց։ Ներմուծելիս ընտրեք միլիմետր։",
   ],
   "3dm": [
     "Файл Rhino с полигональной сеткой в миллиметрах. Параметрическая история и NURBS-поверхности отсутствуют.",
-    "Rhino ֆայլ բազմանկյուն ցանցով՝ միլիմետրերով։ Չի ներառում NURBS մակերեսներ կամ կառուցման պատմություն։",
     "Rhino mesh in millimetres, without NURBS surfaces or parametric history.",
+    "Rhino ֆայլ բազմանկյուն ցանցով՝ միլիմետրերով։ Չի ներառում NURBS մակերեսներ կամ կառուցման պատմություն։",
   ],
   sample: [
     "Образец · витое кольцо",
-    "Նմուշ · ոլորված մատանի",
     "Sample · twisted band",
+    "Նմուշ · ոլորված մատանի",
   ],
   invalid: [
     "В OBJ не найдена корректная треугольная сетка.",
-    "OBJ-ում վավեր եռանկյուն ցանց չի գտնվել։",
     "No valid triangle mesh found in the OBJ.",
+    "OBJ-ում վավեր եռանկյուն ցանց չի գտնվել։",
   ],
   error: [
     "Не удалось обработать файл.",
-    "Ֆայլը մշակել չհաջողվեց։",
     "Could not process the file.",
+    "Ֆայլը մշակել չհաջողվեց։",
   ],
   number: [
     "Введите положительный масштаб и числовой угол.",
-    "Մուտքագրեք դրական մասշտաբ և թվային անկյուն։",
     "Enter a positive scale and a numeric angle.",
+    "Մուտքագրեք դրական մասշտաբ և թվային անկյուն։",
   ],
-  wait: ["Подготовка…", "Մշակվում է…", "Processing…"],
+  wait: ["Подготовка…", "Processing…", "Մշակվում է…"],
   ready: [
     "Файл подготовлен для скачивания.",
-    "Ֆայլը պատրաստ է ներբեռնման։",
     "File ready for download.",
+    "Ֆայլը պատրաստ է ներբեռնման։",
   ],
   nogpu: [
     "3D-просмотр требует WebGL 2. Импорт и экспорт доступны.",
-    "3D դիտման համար անհրաժեշտ է WebGL 2։ Ներմուծումն ու արտահանումը հասանելի են։",
     "3D preview requires WebGL 2. File import and export are available.",
+    "3D դիտման համար անհրաժեշտ է WebGL 2։ Ներմուծումն ու արտահանումը հասանելի են։",
   ],
 };
 const $ = (id) => document.getElementById(id),
   query = new URLSearchParams(location.search);
-let lang = ["ru", "hy", "en"].includes(query.get("lang"))
-  ? query.get("lang")
-  : "ru";
-const tr = (key) => words[key][["ru", "hy", "en"].indexOf(lang)];
+let lang = activeLocale();
+const tr = (key) => pick(words[key], lang);
 let filename = "",
   group = null,
   renderer,
@@ -117,10 +116,7 @@ function setLang() {
   $("status").textContent = "";
 }
 $("lang").onchange = (e) => {
-  lang = e.target.value;
-  query.set("lang", lang);
-  history.replaceState({}, "", location.pathname + "?" + query);
-  setLang();
+  location.href = localeURL("studio", e.target.value);
 };
 function sample() {
   const geometry = new T.BufferGeometry(),

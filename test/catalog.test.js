@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { market, updateQuota } from "../market-worker.js";
-const origin = "https://davit-3d-atelier.tiledstone16.chatgpt.site";
+const origin = "https://test.example";
 function memoryBucket() {
   const entries = new Map();
   let version = 0;
@@ -66,7 +66,7 @@ test("private contacts and ownership on legacy listings", async () => {
         headers: { origin: host, "oai-authenticated-user-id": user },
         body: body && JSON.stringify(body),
       }),
-      { BUCKET },
+      { BUCKET, SITE_ORIGIN: origin },
     );
   assert.equal((await (await call("")).json()).models[0].email, undefined);
   assert.equal((await (await call("/" + id)).json()).email, undefined);

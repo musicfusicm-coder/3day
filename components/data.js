@@ -1,5 +1,4 @@
-export const locales = ["ru", "en", "hy"];
-export const pick = (v, l) => v[locales.indexOf(l)] || v[0];
+export {locales,pick} from "../public/i18n.js";
 export const works = [
   {
     id: "hinge",

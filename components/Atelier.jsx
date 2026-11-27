@@ -1,6 +1,6 @@
 "use client";
 import Exhibition from "./Exhibition";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { works, pick, categories, langs } from "./data";
 const icons = {
   menu: "M3 6h18M3 12h18M3 18h18",
@@ -22,11 +22,23 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
   const t = (...v) => pick(v, lang),
     p = (v) => pick(v, lang),
     base = "/" + lang + "/",
-    link = (k) => "/" + k + ".html?lang=" + lang;
+    link = (k) => base + k + "/";
   const [menuOpen, setMenuOpen] = useState(false),
     [language, setLanguage] = useState(false),
     [cat, setCat] = useState("all"),
     [shot, setShot] = useState(0);
+  const langButton = useRef(null);
+  useEffect(() => {
+    if (!language) return;
+    const close = (e) => {
+      if (e.key === "Escape") {
+        setLanguage(false);
+        langButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [language]);
   const nav = [
     [t("Портфолио", "Portfolio", "Պորտֆոլիո"), base + "work/"],
     [t("3D-модели", "3D models", "3D մոդելներ"), link("market")],
@@ -54,6 +66,7 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
         <div className="lang">
           <button
             className="langBtn"
+            ref={langButton}
             onClick={() => setLanguage(!language)}
             aria-label={t("Язык", "Language", "Լեզու")}
             aria-expanded={language}

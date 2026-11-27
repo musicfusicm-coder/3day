@@ -1,6 +1,8 @@
-export const siteOrigin =
-  process.env.SITE_ORIGIN ||
-  "https://davit-3d-atelier.tiledstone16.chatgpt.site";
+if (process.env.NODE_ENV === "production" && !process.env.SITE_ORIGIN)
+  throw new Error("Set SITE_ORIGIN before building 3Day");
+export const siteOrigin = new URL(
+  process.env.SITE_ORIGIN || "http://localhost:3000",
+).origin;
 export const metadata = {
   icons: { icon: "/favicon.svg" },
   metadataBase: new URL(siteOrigin),

@@ -4,7 +4,7 @@ import { pick, works } from "./data";
 import "./exhibition.css";
 export default function Exhibition({ lang }) {
   const t = (...s) => pick(s, lang),
-    market = "/market.html?lang=" + lang;
+    market = "/" + lang + "/market/";
   const base = [
     ["fluted-band", t("Рифлёное кольцо", "Fluted band", "Ակոսավոր մատանի")],
     ["faceted-band", t("Гранёное кольцо", "Faceted band", "Նիստավոր մատանի")],
@@ -15,7 +15,7 @@ export default function Exhibition({ lang }) {
     author: "3Day",
     image: "/models/" + id + ".webp",
     obj: "/models/" + id + ".obj",
-    url: market + "&model=" + id,
+    url: market + "?model=" + id,
   }));
   const concepts = ["enclosure", "sculpture", "hinge"].map((slug) => {
     const { id, title, image } = works.find((work) => work.id === slug);
@@ -38,7 +38,7 @@ export default function Exhibition({ lang }) {
       author: "3Day",
       image: "/models/twist-vase.webp",
       obj: "/models/twist-vase.obj",
-      url: market + "&model=twist-vase",
+      url: market + "?model=twist-vase",
     },
     concepts[0],
   );
@@ -77,7 +77,7 @@ export default function Exhibition({ lang }) {
           (d.models || []).map((m) => ({
             ...m,
             image: "/api/models/" + m.id + "/cover",
-            url: market + "&model=" + m.id,
+            url: market + "?model=" + m.id,
           })),
         ),
       )
@@ -169,7 +169,7 @@ export default function Exhibition({ lang }) {
             <a className="primary" href={market}>
               {t("Смотреть модели", "Browse models", "Դիտել մոդելները")}
             </a>
-            <a className="secondary" href={market + "&publish=1"}>
+            <a className="secondary" href={market + "?publish=1"}>
               {t("Создать портфолио", "Create portfolio", "Ստեղծել պորտֆոլիո")}
             </a>
           </div>
@@ -270,7 +270,7 @@ export default function Exhibition({ lang }) {
             </div>
           </a>
         ))}
-        <a className="secondary" href={market + "&publish=1"}>
+        <a className="secondary" href={market + "?publish=1"}>
           {t(
             "Создать своё портфолио",
             "Create your portfolio",
