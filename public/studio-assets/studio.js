@@ -1,3 +1,4 @@
+import { parseOBJ } from "./obj-mesh.js";
 import { activeLocale, pick, localeURL } from "../i18n.js";
 import { inputScaleMillimeters, exportScaleFromMillimeters } from "./units.js";
 import * as T from "./three.js";
@@ -170,19 +171,6 @@ function install(root, name) {
   fit();
   setLang();
 }
-function parseOBJ(text) {
-  const parsed = new T.OBJLoader().parse(text),
-    root = new T.Group();
-  parsed.traverse((o) => {
-    if (!o.isMesh) return;
-    const p = o.geometry.attributes.position;
-    if (p.count < 3 || p.count % 3 || !p.array.every(Number.isFinite))
-      throw Error(tr("invalid"));
-    root.add(new T.Mesh(o.geometry, material));
-  });
-  if (!root.children.length) throw Error(tr("invalid"));
-  return root;
-}
 $("choose").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
   const f = e.target.files[0];
@@ -197,7 +185,7 @@ $("file").onchange = async (e) => {
     return;
   }
   try {
-    install(parseOBJ(await f.text()), f.name);
+    install(parseOBJ(await f.text(), material, tr("invalid")), f.name);
   } catch (err) {
     $("status").textContent = tr("invalid");
   }
@@ -299,7 +287,7 @@ if (["faceted-band", "fluted-band", "twist-vase"].includes(preset)) {
   try {
     const r = await fetch("/models/" + preset + ".obj");
     if (!r.ok) throw Error();
-    install(parseOBJ(await r.text()), preset + ".obj");
+    install(parseOBJ(await r.text(), material, tr("invalid")), preset + ".obj");
   } catch {
     $("status").textContent = tr("error");
   }

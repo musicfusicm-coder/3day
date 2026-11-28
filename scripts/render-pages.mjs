@@ -1,3 +1,4 @@
+import { createQuickView } from "../public/market-preview.js";
 import { words } from "../public/studio-assets/messages.js";
 import fs from "node:fs/promises";
 import { JSDOM } from "jsdom";
@@ -28,6 +29,7 @@ for (const lang of locales) {
       localeURL,
       pick,
       communityUI,
+      createQuickView,
     });
     if (section === "jobs") {
       w.eval(

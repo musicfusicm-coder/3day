@@ -477,6 +477,199 @@
           gap: 12px;
         }
       }
+      #catalog .card {
+        color: inherit;
+        border: 1px solid #454640;
+      }
+      .card-visual {
+        position: relative;
+        display: block;
+      }
+      .card-visual img {
+        display: block;
+      }
+      .quick-hint {
+        display: none;
+      }
+      @media (min-width: 960px) {
+        #catalog.wrap {
+          width: min(92%, 1600px);
+        }
+        #catalog .grid {
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, 270px), 1fr)
+          );
+        }
+        #catalog .card {
+          min-width: 0;
+          max-width: 100%;
+          background: #1c1d1c;
+          transition: border-color 0.18s;
+        }
+        #catalog .card:hover,
+        #catalog .card:focus-visible {
+          border-color: #ccba9e;
+        }
+        #catalog .card:only-child {
+          max-width: min(100%, 440px);
+        }
+        .quick-hint {
+          display: block;
+          position: absolute;
+          bottom: 12px;
+          right: 12px;
+          padding: 0.38rem 0.72rem;
+          background: #101110ec;
+          color: #f2efe7;
+          border: 1px solid #77746a;
+          font-size: 0.86rem;
+          opacity: 0;
+        }
+        .card:is(:hover, :focus-visible) .quick-hint {
+          opacity: 1;
+        }
+        html:has(#detail[open]) {
+          overflow: hidden;
+          scrollbar-gutter: stable;
+        }
+      }
+      #detail {
+        width: min(1120px, 94vw);
+        border: 1px solid #54554f;
+        background: #1c1d1c;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      #detail::backdrop {
+        background: rgb(5 6 6 / 82%);
+      }
+      .quick-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+        min-height: min(510px, 82vh);
+      }
+      .quick-media {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #101110;
+        border-right: 1px solid #454640;
+      }
+      .quick-stage {
+        position: relative;
+        flex: 1;
+        min-height: 280px;
+      }
+      .quick-stage img,
+      .quick-stage #previewCanvas,
+      .quick-stage canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .quick-stage canvas {
+        cursor: grab;
+        touch-action: none;
+      }
+      .quick-stage canvas:active {
+        cursor: grabbing;
+      }
+      .quick-info {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: clamp(25px, 3vw, 46px);
+        overflow-wrap: anywhere;
+      }
+      .quick-info .close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: transparent;
+        border: 0;
+        color: #f2efe7;
+      }
+      .quick-category {
+        margin: 0 40px 2px 0;
+        color: #ccba9e;
+        font: 0.8rem/1.5 monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .quick-info h2 {
+        font-size: clamp(2rem, 3.3vw, 3.5rem);
+        font-weight: 550;
+        margin: 0;
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+      }
+      .quick-author,
+      #fullDetail {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .quick-info .desc {
+        color: #c4c3bc;
+        line-height: 1.6;
+        margin: 0.5rem 0;
+      }
+      .quick-facts {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid #454640;
+        padding-top: 1rem;
+        margin-top: auto;
+      }
+      #previewPrice {
+        font-size: 1.25rem;
+      }
+      #previewFormat {
+        font: 0.85rem monospace;
+        border: 1px solid #66665c;
+        border-radius: 3px;
+        padding: 5px 9px;
+      }
+      .quick-info .actions {
+        margin: 0;
+        align-items: center;
+      }
+      .quick-info .actions .info {
+        margin: 0;
+      }
+      #fullDetail {
+        color: #ccba9e;
+      }
+      .quick-controls {
+        padding: 12px;
+        border-top: 1px solid #454640;
+      }
+      #viewerTools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #viewerTools [aria-pressed="true"] {
+        background: #ccba9e;
+        color: #101110;
+      }
+      #viewerStatus {
+        margin: 0;
+        padding: 0 12px 12px;
+        color: #b8b5ae;
+        font-size: 0.875rem;
+      }
+      #viewerStatus:empty {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -503,17 +696,41 @@
       </section>
     </main>
     <footer class="wrap foot"><b>3Day</b></footer>
-    <dialog id="detail">
-      <div class="modal">
-        <header>
+    <dialog id="detail" aria-labelledby="modelTitle">
+      <div class="quick-layout">
+        <div class="quick-media">
+          <div class="quick-stage">
+            <img id="preview" alt="" />
+            <div id="previewCanvas" hidden></div>
+          </div>
+          <div class="quick-controls" id="viewerBar" hidden>
+            <button type="button" id="activateViewer" data-t="view"></button>
+            <div id="viewerTools" hidden>
+              <button type="button" id="resetView" data-t="resetView"></button>
+              <button
+                type="button"
+                id="wireView"
+                aria-pressed="false"
+                data-t="wireView"
+              ></button>
+              <button type="button" id="backCover" data-t="backCover"></button>
+            </div>
+          </div>
+          <p id="viewerStatus" role="status"></p>
+        </div>
+        <div class="quick-info">
+          <button class="close" type="button" autofocus>×</button>
+          <p class="quick-category" id="previewCategory"></p>
           <h2 id="modelTitle"></h2>
-          <button class="close" type="button">×</button>
-        </header>
-        <img id="preview" class="preview" alt="" />
-        <p><button class="profile" id="profile"></button></p>
-        <p id="description" class="desc"></p>
-        <p class="info" id="meta"></p>
-        <div class="actions" id="detailActions"></div>
+          <a class="quick-author" id="profile"></a>
+          <p id="description" class="desc"></p>
+          <div class="quick-facts">
+            <strong id="previewPrice"></strong>
+            <span id="previewFormat"></span>
+          </div>
+          <div class="actions" id="detailActions"></div>
+          <a id="fullDetail" data-t="fullDetail"></a>
+        </div>
       </div>
     </dialog>
     <dialog id="uploader">

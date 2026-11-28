@@ -1,7 +1,23 @@
+import { createQuickView } from "/market-preview.js";
 import { readAPI } from "/api-read.js";
 import { activeLocale, locales, localeURL } from "/i18n.js";
 import { communityUI } from "/community-ui.js";
 const labels = {
+  quickView: ["Быстрый просмотр", "Quick view", "Արագ դիտում"],
+  fullDetail: ["На страницу модели", "View model details", "Բացել մոդելի էջը"],
+  resetView: ["Сбросить ракурс", "Reset view", "Վերականգնել տեսքը"],
+  wireView: ["Сетка", "Wireframe", "Ցանց"],
+  backCover: ["Обложка", "Cover", "Շապիկ"],
+  orbitHelp: [
+    "Вращайте мышью. Колесо меняет масштаб.",
+    "Drag to rotate. Scroll to zoom.",
+    "Քաշեք՝ պտտելու համար։ Մկնիկի անիվով փոխեք մասշտաբը։",
+  ],
+  previewError: [
+    "3D-просмотр недоступен. Можно посмотреть обложку.",
+    "3D preview is unavailable. The cover is still available.",
+    "3D դիտումը հասանելի չէ։ Կարող եք դիտել շապիկը։",
+  ],
   official: [
     "Официальные аккаунты",
     "Official accounts",
@@ -342,7 +358,16 @@ document.querySelector("nav").append(account);
 function show(m) {
   location.href = social.modelURL(m.id);
 }
-function showActions(m, actions) {
+const quickView = createQuickView({
+  document,
+  T,
+  cover,
+  file,
+  price,
+  social,
+  showActions,
+});
+function showActions(m, actions, inPreview = false) {
   if (m.mode === "free") {
     const a = E("a", T("download") + " " + m.format.toUpperCase(), "primary");
     a.href = file(m);
@@ -354,7 +379,7 @@ function showActions(m, actions) {
     page.href = "/" + lang + "/work/" + m.id + "/";
     actions.append(page);
   }
-  if (m.builtIn && !m.concept) {
+  if (m.builtIn && !m.concept && !inPreview) {
     const v = E("a", T("view"));
     v.href = "/" + lang + "/studio/?model=" + m.id;
     actions.append(v);
@@ -424,7 +449,7 @@ function draw() {
   loadButton.textContent = T(failed ? "retry" : "more");
   if (!list.length) grid.append(E("p", T("no"), "empty"));
   for (const m of list) {
-    const b = E("button", null, "card"),
+    const b = E("a", null, "card"),
       img = E("img");
     img.alt = m.title;
     img.loading = "lazy";
@@ -437,8 +462,23 @@ function draw() {
       E("p", m.author + " · " + T(m.category), "dim"),
       E("small", m.format.toUpperCase()),
     );
-    b.append(img, aside);
-    b.onclick = () => show(m);
+    const visual = E("span", null, "card-visual");
+    visual.append(img, E("span", T("quickView"), "quick-hint"));
+    b.href = social.modelURL(m.id);
+    b.dataset.model = m.id;
+    b.append(visual, aside);
+    b.onclick = (event) => {
+      if (
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !window.matchMedia("(min-width: 960px)").matches
+      )
+        return;
+      if (quickView.open(m, b)) event.preventDefault();
+    };
     grid.append(b);
   }
 }
