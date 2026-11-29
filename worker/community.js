@@ -1,4 +1,4 @@
-import { json, trustedUid, profileId } from "./http.js";
+import { json, trustedUid, profileId, readJsonObject } from "./http.js";
 export const demoModels = new Set([
   "fluted-band",
   "faceted-band",
@@ -52,8 +52,9 @@ export async function social(request, env) {
       request.headers.get("origin") !== url.origin
     )
       return json({}, 403);
-    const data = await request.json(),
-      fields = {};
+    const { data, response } = await readJsonObject(request);
+    if (response) return response;
+    const fields = {};
     for (const name of ["bio", "software", "contact"])
       fields[name] = String(data[name] || "")
         .trim()
@@ -130,16 +131,8 @@ export async function social(request, env) {
   if (!uid) return json({ error: "auth" }, 401);
   if (request.headers.get("origin") !== url.origin)
     return json({ error: "origin" }, 403);
-  const raw = await request.text();
-  if (raw.length > 6500) return json({ error: "size" }, 413);
-  let b;
-  try {
-    b = JSON.parse(raw);
-  } catch {
-    return json({ error: "fields" }, 400);
-  }
-  if (!b || typeof b !== "object" || Array.isArray(b))
-    return json({ error: "fields" }, 400);
+  const { data: b, response } = await readJsonObject(request);
+  if (response) return response;
   const uuid = (value) =>
     typeof value === "string" &&
     value.length === 36 &&

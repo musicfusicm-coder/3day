@@ -6,6 +6,42 @@ export const json = (data, status = 200) =>
       "X-Content-Type-Options": "nosniff",
     },
   });
+export async function readJsonObject(request, maxBytes = 26000) {
+  const reader = request.body?.getReader();
+  if (!reader) return { response: json({ error: "fields" }, 400) };
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        // Do not wait for upstream cancellation before rejecting the request.
+        void reader.cancel().catch(() => {});
+        return { response: json({ error: "size" }, 413) };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const raw = new TextDecoder().decode(bytes);
+    if (raw.length > 6500) return { response: json({ error: "size" }, 413) };
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      return { response: json({ error: "fields" }, 400) };
+    return { data };
+  } catch {
+    return { response: json({ error: "fields" }, 400) };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export function trustedUid(request, env) {
   // Sites supplies and sanitizes this header on its hosted ingress only.
   if (new URL(request.url).origin !== env.SITE_ORIGIN) return null;

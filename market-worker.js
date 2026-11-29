@@ -1,4 +1,4 @@
-import { json, trustedUid, profileId } from "./worker/http.js";
+import { json, trustedUid, profileId, readJsonObject } from "./worker/http.js";
 import { social, demoModels } from "./worker/community.js";
 import { publish, updateQuota } from "./worker/publication.js";
 import { contactAllowance } from "./worker/contact.js";
@@ -46,8 +46,9 @@ async function manage(request, bucket, uid, id, action, officialProfile) {
   if (action) return json({ error: "method" }, 405);
   if (row.profile !== caller) return json({ error: "forbidden" }, 403);
   if (request.method === "PATCH") {
-    const data = await request.json(),
-      title = String(data.title || "").trim(),
+    const { data, response } = await readJsonObject(request);
+    if (response) return response;
+    const title = String(data.title || "").trim(),
       description = String(data.description || "").trim();
     if (!title || title.length > 100 || description.length > 800)
       return json({ error: "fields" }, 400);
