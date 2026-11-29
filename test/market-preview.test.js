@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { createQuickView } from "../public/market-preview.js";
-const html = await readFile("public/market.html", "utf8");
+const html = await readFile("templates/market.html", "utf8");
 function setup() {
   const dom = new JSDOM(html, { url: "https://site.test/en/market/" }),
     w = dom.window,

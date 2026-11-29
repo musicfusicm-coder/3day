@@ -93,7 +93,7 @@ test("private contacts and ownership on legacy listings", async () => {
   assert.equal((await call("/" + id)).status, 404);
 });
 test("catalog hero and search each have one rendering owner", async () => {
-  const html = await readFile("public/market.html", "utf8");
+  const html = await readFile("templates/market.html", "utf8");
   const js = await readFile("public/market-ui.js", "utf8");
   assert.doesNotMatch(
     html,

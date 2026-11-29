@@ -1,5 +1,6 @@
 import { json, trustedUid, profileId, readJsonObject } from "./worker/http.js";
-import { social, demoModels } from "./worker/community.js";
+import { demoModels } from "./public/demo-models.js";
+import { social } from "./worker/community.js";
 import { publish, updateQuota } from "./worker/publication.js";
 import { contactAllowance } from "./worker/contact.js";
 export { updateQuota };
@@ -14,7 +15,10 @@ function publicModel(row, officialProfile) {
 }
 async function manage(request, bucket, uid, id, action, officialProfile) {
   const key = "catalog/" + id,
-    record = await bucket.get(key);
+    marker = "deleting/" + id,
+    record =
+      (await bucket.get(key)) ||
+      (!action && request.method === "DELETE" && (await bucket.get(marker)));
   if (!record) return json({ error: "missing" }, 404);
   const row = await record.json();
   if (!action && request.method === "GET")
@@ -60,10 +64,13 @@ async function manage(request, bucket, uid, id, action, officialProfile) {
       : json({ error: "conflict" }, 409);
   }
   if (request.method === "DELETE") {
-    await bucket.delete(["files/" + id, "covers/" + id]);
-    if (!bucket.reserveUpload) await updateQuota(bucket, caller, id, false, 0);
+    // A failed cleanup remains retryable by the owner after the model disappears.
+    await bucket.put(marker, JSON.stringify({ profile: caller }));
+    await bucket.delete(key);
     if (bucket.purgeModel) await bucket.purgeModel(id);
-    else await bucket.delete(key);
+    if (!bucket.reserveUpload) await updateQuota(bucket, caller, id, false, 0);
+    await bucket.delete(["files/" + id, "covers/" + id]);
+    await bucket.delete(marker);
     return json({ ok: true });
   }
   return json({ error: "method" }, 405);

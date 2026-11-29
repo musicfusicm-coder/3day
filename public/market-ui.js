@@ -1,3 +1,4 @@
+import { demoCatalog, modelCover } from "/demo-models.js";
 import { createQuickView } from "/market-preview.js";
 import { readAPI } from "/api-read.js";
 import { activeLocale, locales, localeURL } from "/i18n.js";
@@ -159,18 +160,6 @@ const labels = {
     "Ֆայլը գերազանցում է նշված չափը։",
   ],
   clear: ["Сбросить автора", "Clear author", "Մաքրել հեղինակին"],
-  facet: ["Гранёная шинка", "Faceted band", "Բազմանիստ մատանի"],
-  flute: ["Рифлёная шинка", "Fluted band", "Կողավոր մատանի"],
-  facetDesc: [
-    "Учебная сеточная модель с 16 гранями и фасками. Внутренний диаметр 17 мм. Единицы OBJ — миллиметры.",
-    "Practice mesh with 16 facets and bevels. Inner diameter 17 mm. OBJ coordinates are in millimetres.",
-    "16 նիստերով ուսումնական ցանցային մոդել։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
-  ],
-  fluteDesc: [
-    "Учебная сеточная модель с волнообразным рельефом. Внутренний диаметр 17 мм. Единицы OBJ — миллиметры.",
-    "Practice mesh with a fluted surface. Inner diameter 17 mm. OBJ coordinates are in millimetres.",
-    "Ուսումնական ցանցային մոդել՝ ալիքաձև մակերեսով։ Ներքին տրամագիծը՝ 17 մմ։ OBJ-ի միավորները՝ միլիմետրեր։",
-  ],
 };
 const lang = activeLocale(),
   n = locales.indexOf(lang);
@@ -184,7 +173,8 @@ const T = (k) => labels[k]?.[n] || k,
   };
 document.querySelectorAll("[data-prerender]").forEach((el) => el.remove());
 document.documentElement.lang = lang;
-document.title = T("title") + " — 3Day";
+if (!document.getElementById("detailIntro"))
+  document.title = T("title") + " — 3Day";
 document
   .querySelectorAll("[data-t]")
   .forEach((el) => (el.textContent = T(el.dataset.t)));
@@ -231,7 +221,7 @@ wrap.append(E("h1", T("title")), E("p", T("intro")));
 const openForm = E("button", T("publish"), "primary");
 wrap.append(openForm);
 hero.append(wrap);
-shell.prepend(hero);
+if (!document.getElementById("detailIntro")) shell.prepend(hero);
 const listing = $("groups").parentElement;
 listing.id = "catalog";
 const filters = E("div", null, "toolbar"),
@@ -258,65 +248,7 @@ form.elements.mode.onchange = () => {
   form.elements.email.required = active;
   form.elements.price.required = active;
 };
-const samples = ["faceted-band", "fluted-band"].map((id, i) => ({
-  id,
-  title: T(i ? "flute" : "facet"),
-  author: "3Day",
-  description: T(i ? "fluteDesc" : "facetDesc"),
-  mode: "free",
-  price: 0,
-  format: "obj",
-  category: "jewelry",
-  profile: "davit",
-  official: true,
-  builtIn: true,
-}));
-samples.unshift({
-  id: "twist-vase",
-  category: "product",
-  title: ["Спиральная ваза", "Twist vase", "Պարուրաձև ծաղկաման"][n],
-  description: [
-    "Гранёная полая ваза с закрученным профилем.",
-    "A hollow faceted vase with a twisted profile.",
-    "Նիստավոր սնամեջ ծաղկաման՝ ոլորված պրոֆիլով։",
-  ][n],
-  author: "3Day",
-  profile: "davit",
-  mode: "free",
-  format: "obj",
-  official: true,
-  builtIn: true,
-});
-for (const [id, category, title] of [
-  [
-    "enclosure",
-    "product",
-    ["Промышленный корпус", "Industrial enclosure", "Արդյունաբերական պատյան"],
-  ],
-  [
-    "sculpture",
-    "organic",
-    ["Пластика формы", "Study in form", "Ձևի ուսումնասիրություն"],
-  ],
-  [
-    "hinge",
-    "mechanical",
-    ["Прецизионный шарнир", "Precision hinge", "Ճշգրիտ ծխնի"],
-  ],
-])
-  samples.push({
-    id,
-    category,
-    title: title[n],
-    author: "3Day",
-    profile: "davit",
-    mode: "show",
-    description: "",
-    format: "",
-    official: true,
-    builtIn: true,
-    concept: true,
-  });
+const samples = demoCatalog(lang);
 let entries = [],
   group = "all",
   profile = "",
@@ -333,12 +265,7 @@ for (const g of ["all", "official", "community"]) {
   b.dataset.group = g;
   $("groups").append(b);
 }
-const cover = (m) =>
-  m.concept
-    ? "/img/" + m.id + ".webp"
-    : m.builtIn
-      ? "/models/" + m.id + ".webp"
-      : "/api/models/" + m.id + "/cover";
+const cover = modelCover;
 const file = (m) =>
   m.builtIn ? "/models/" + m.id + ".obj" : "/api/models/" + m.id + "/file";
 const price = (m) =>
@@ -583,19 +510,17 @@ form.onsubmit = async (e) => {
     $("submit").disabled = false;
   }
 };
+function detailFailure(message) {
+  status.textContent = message;
+  document.getElementById("detailIntro")?.append(status);
+}
 async function openLanding() {
   const q = new URLSearchParams(location.search),
-    id =
-      q.get("model") ||
-      (location.pathname.startsWith("/model/")
-        ? location.pathname.split("/")[2]
-        : null),
-    author =
-      q.get("author") ||
-      (location.pathname.startsWith("/u/")
-        ? location.pathname.split("/")[2]
-        : null);
-  if (q.has("publish")) openForm.click();
+    path = location.pathname.split("/"),
+    detail = path[1] === "model" || path[1] === "u",
+    id = detail ? path[1] === "model" && path[2] : q.get("model"),
+    author = detail ? path[1] === "u" && path[2] : q.get("author");
+  if (!detail && q.has("publish")) openForm.click();
   if (!author && !id && !q.has("account")) {
     await load();
     return;
@@ -612,13 +537,13 @@ async function openLanding() {
         await social.model(await r.json());
         return;
       }
-      status.textContent = r.status === 404 ? T("no") : T("storage");
+      detailFailure(r.status === 404 ? T("no") : T("storage"));
     } catch {
-      status.textContent = T("storage");
+      detailFailure(T("storage"));
     }
     return;
   }
-  if (q.has("account")) {
+  if (!detail && q.has("account")) {
     await social.library();
     return;
   }
@@ -627,5 +552,6 @@ async function openLanding() {
     await load();
   } while (cursor && !failed);
   if (!failed) await social.author(author);
+  else detailFailure(T("storage"));
 }
 openLanding();

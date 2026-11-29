@@ -382,3 +382,118 @@ test("official account filter uses the configured profile for both detail and se
   assert.equal((await read("/" + official.id)).official, true);
   assert.equal((await read("/" + other.id)).official, false);
 });
+
+test("migration skips corrupt JSON, logs its key and keeps valid records", async (t) => {
+  const models = [item(crypto.randomUUID()), item(crypto.randomUUID())];
+  const legacy = new Map([
+    ["catalog/invalid", "{"],
+    ["bios/bad", "null"],
+    ...models.map((m) => ["catalog/" + m.id, JSON.stringify(m)]),
+  ]);
+  const warn = t.mock.method(console, "warn", () => {});
+  const { call, sql } = fixture(legacy),
+    res = await call("models");
+  assert.equal(res.status, 200);
+  assert.deepEqual(
+    new Set((await res.json()).models.map((m) => m.id)),
+    new Set(models.map((m) => m.id)),
+  );
+  assert.deepEqual(
+    new Set(warn.mock.calls.map((c) => c.arguments[1])),
+    new Set(["catalog/invalid", "bios/bad"]),
+  );
+  assert.equal(
+    sql.prepare("SELECT cursor FROM migration").get().cursor,
+    "done",
+  );
+  assert.equal(legacy.get("catalog/invalid"), "{");
+});
+test("a temporary R2 read failure leaves the migration cursor retryable", async (t) => {
+  const { migrateMetadata } = await import("../indexed-store.js");
+  const m = item(crypto.randomUUID()),
+    { DB, BUCKET, sql } = fixture(
+      new Map([["catalog/" + m.id, JSON.stringify(m)]]),
+    );
+  const failure = t.mock.method(BUCKET, "get", () => {
+    throw Error("unavailable");
+  });
+  await assert.rejects(migrateMetadata(DB, BUCKET), /unavailable/);
+  assert.equal(sql.prepare("SELECT cursor FROM migration").get(), undefined);
+  failure.mock.restore();
+  assert.equal(await migrateMetadata(DB, BUCKET), true);
+});
+test("a failed file cleanup unlists first and only the owner can resume it", async (t) => {
+  const m = item(crypto.randomUUID()),
+    legacy = new Map([
+      ["catalog/" + m.id, JSON.stringify(m)],
+      ["files/" + m.id, "mesh"],
+      ["covers/" + m.id, "img"],
+    ]);
+  const { call, BUCKET, sql } = fixture(legacy),
+    path = "models/" + m.id;
+  const remove = BUCKET.delete.bind(BUCKET);
+  t.mock.method(console, "error", () => {});
+  const failure = t.mock.method(BUCKET, "delete", (keys) => {
+    if ([].concat(keys).includes("files/" + m.id)) throw Error("unavailable");
+    return remove(keys);
+  });
+  assert.equal((await call(path, "owner", null, "DELETE")).status, 503);
+  assert.equal((await call(path)).status, 404);
+  assert.equal((await call(path + "/cover")).status, 404);
+  assert.deepEqual((await (await call("models")).json()).models, []);
+  assert.equal((await call(path, "other", null, "DELETE")).status, 403);
+  assert.ok(legacy.has("files/" + m.id));
+  failure.mock.restore();
+  assert.equal((await call(path, "owner", null, "DELETE")).status, 200);
+  assert.equal(legacy.size, 0);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM records").get().n, 0);
+});
+test("all client demos support community reads from their catalog id", async () => {
+  const { demoCatalog } = await import("../public/demo-models.js");
+  const { call } = fixture();
+  for (const m of demoCatalog("en"))
+    assert.equal((await call("community/" + m.id)).status, 200, m.id);
+});
+
+test("server-rendered user model and portfolio share public fields with the API", async () => {
+  const { detailPage } = await import("../worker/detail-pages.js");
+  const { JSDOM } = await import("jsdom");
+  const id = crypto.randomUUID(),
+    m = {
+      ...item(id),
+      title: "Ring <&>",
+      author: "A & B",
+      email: "private@example.test",
+    };
+  const { DB, BUCKET } = fixture(
+    new Map([
+      ["catalog/" + id, JSON.stringify(m)],
+      ["bios/" + m.profile, JSON.stringify({ bio: "Designer <CAD>" })],
+    ]),
+  );
+  const get = async (path) =>
+    new JSDOM(
+      await (
+        await detailPage(
+          new Request("https://3day.test" + path),
+          { DB, BUCKET },
+          {
+            en: "<html><head><!--detail-head--></head><body><!--detail-intro--></body></html>",
+          },
+        )
+      ).text(),
+    ).window.document;
+  const model = await get("/model/" + id + "?lang=en"),
+    profile = await get("/u/" + m.profile + "?lang=en");
+  assert.equal(model.querySelector("h1").textContent, m.title);
+  assert.equal(
+    model.querySelector('meta[property="og:title"]').content,
+    m.title + " · 3Day",
+  );
+  assert.equal(
+    profile.querySelector("meta[name=description]").content,
+    "Designer <CAD>",
+  );
+  assert.equal(profile.querySelector("a").textContent, m.title);
+  assert.ok(!model.documentElement.outerHTML.includes(m.email));
+});

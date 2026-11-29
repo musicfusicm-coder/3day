@@ -58,8 +58,10 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
   let note;
   function page(title) {
     const root = E("article", null, "socialPage wrap");
+    const serverTitle =
+      document.getElementById("detailIntro") && document.title;
     document.querySelector("main").replaceChildren(root);
-    document.title = title + " · 3Day";
+    document.title = serverTitle || title + " · 3Day";
     note = E("p", null, "info");
     note.setAttribute("role", "status");
     root.append(

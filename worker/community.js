@@ -1,12 +1,5 @@
 import { json, trustedUid, profileId, readJsonObject } from "./http.js";
-export const demoModels = new Set([
-  "fluted-band",
-  "faceted-band",
-  "twist-vase",
-  "enclosure",
-  "sculpture",
-  "hinge",
-]);
+import { demoModels } from "../public/demo-models.js";
 export async function social(request, env) {
   const url = new URL(request.url),
     match = url.pathname.match(/^\/api\/community\/([a-z0-9-]{1,64})$/);
@@ -64,9 +57,8 @@ export async function social(request, env) {
     await bucket.put(key, JSON.stringify(fields));
     return json({ ok: true });
   }
-  const model = demoModels.has(id)
-    ? { profile: "davit", mode: "free" }
-    : await (await bucket.get("catalog/" + id))?.json();
+  const model =
+    demoModels.get(id) ?? (await (await bucket.get("catalog/" + id))?.json());
   if (!model) return json({ error: "missing" }, 404);
   const owner = !!person && model.profile === person,
     prefix = "community/" + id + "/",

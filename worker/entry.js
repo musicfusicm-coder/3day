@@ -1,19 +1,16 @@
 import { market } from "../market-worker.js";
+import { detailPage } from "./detail-pages.js";
+import shells from "../.sites-runtime/pages/detail-shells.json";
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (
-      request.method === "GET" &&
-      (url.pathname.startsWith("/u/") || url.pathname.startsWith("/model/"))
-    ) {
-      url.pathname = "/market.html";
-      return env.ASSETS.fetch(new Request(url, request));
-    }
+    const runtime = {
+      ...env,
+      SITE_ORIGIN: env.SITE_ORIGIN || process.env.SITE_ORIGIN,
+    };
     return (
-      (await market(request, {
-        ...env,
-        SITE_ORIGIN: env.SITE_ORIGIN || process.env.SITE_ORIGIN,
-      })) || env.ASSETS.fetch(request)
+      (await detailPage(request, runtime, shells)) ||
+      (await market(request, runtime)) ||
+      env.ASSETS.fetch(request)
     );
   },
 };

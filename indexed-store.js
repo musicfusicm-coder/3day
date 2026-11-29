@@ -1,12 +1,19 @@
 const binary = (key) => /^(files|covers)\//.test(key);
 const columns = "key,value,etag,kind,model,actor,created,category,mode,search";
 const placeholders = "?,?,?,?,?,?,?,?,?,?";
-function values(key, value) {
+const indexedKinds = new Set(["catalog", "comments", "orders", "reviews"]);
+const objectKinds = new Set([
+  ...indexedKinds,
+  "bios",
+  "reports",
+  "model-reports",
+  "deleting",
+]);
+const arrayKinds = new Set(["quota", "contact-limit"]);
+function values(key, value, parsed) {
   const [space, a, b, c] = key.split("/");
   const kind = space === "community" ? b : space;
-  const obj = ["catalog", "comments", "orders", "reviews"].includes(kind)
-    ? JSON.parse(value)
-    : {};
+  const obj = parsed ?? (indexedKinds.has(kind) ? JSON.parse(value) : {});
   const model = ["catalog", "community", "reports", "model-reports"].includes(
     space,
   )
@@ -62,6 +69,31 @@ export async function migrateMetadata(db, bucket) {
       .map(async (o) => {
         const file = await bucket.get(o.key);
         if (!file) return null;
+        const value = await file.text();
+        const [space, , collection] = o.key.split("/");
+        const kind = space === "community" ? collection : space;
+        let parsed;
+        // Some legacy values (e.g. inbox timestamps) are intentionally plain text.
+        if (objectKinds.has(kind) || arrayKinds.has(kind)) {
+          try {
+            parsed = JSON.parse(value);
+          } catch (error) {
+            if (!(error instanceof SyntaxError)) throw error;
+          }
+          const valid = arrayKinds.has(kind)
+            ? Array.isArray(parsed)
+            : parsed &&
+              typeof parsed === "object" &&
+              !Array.isArray(parsed) &&
+              ["profile", "user", "date", "time", "category", "mode"].every(
+                (field) =>
+                  parsed[field] == null || typeof parsed[field] === "string",
+              );
+          if (!valid) {
+            console.warn("3Day skipped invalid R2 metadata", o.key);
+            return null;
+          }
+        }
         return db
           .prepare(
             "INSERT OR IGNORE INTO records (" +
@@ -70,7 +102,7 @@ export async function migrateMetadata(db, bucket) {
               placeholders +
               " WHERE NOT EXISTS (SELECT 1 FROM migration WHERE name='r2' AND cursor='done')",
           )
-          .bind(...values(o.key, await file.text()));
+          .bind(...values(o.key, value, parsed));
       }),
   );
   const next = page.truncated ? page.cursor : "done";
@@ -81,9 +113,10 @@ export async function migrateMetadata(db, bucket) {
       )
       .bind(next, previous),
   );
-  await db.batch(ops.filter(Boolean));
-  if (!page.truncated) migratedDatabases.add(db);
-  return !page.truncated;
+  const result = await db.batch(ops.filter(Boolean));
+  const done = !page.truncated && result.at(-1).meta.changes === 1;
+  if (done) migratedDatabases.add(db);
+  return done;
 }
 export function indexedStore(
   db,

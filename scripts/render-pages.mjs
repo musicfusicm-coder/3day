@@ -1,3 +1,4 @@
+import { demoCatalog, modelCover } from "../public/demo-models.js";
 import { createQuickView } from "../public/market-preview.js";
 import { words } from "../public/studio-assets/messages.js";
 import fs from "node:fs/promises";
@@ -13,11 +14,12 @@ function replaceRequired(source, pattern, replacement, context) {
     );
   return source.replace(pattern, replacement);
 }
+const detailShells = {};
 for (const lang of locales) {
   const dir = ".sites-runtime/pages/" + lang;
   await fs.mkdir(dir, { recursive: true });
   for (const section of ["market", "jobs", "studio"]) {
-    const dom = new JSDOM(await read("public/" + section + ".html"), {
+    const dom = new JSDOM(await read("templates/" + section + ".html"), {
       url: siteOrigin + "/" + lang + "/" + section + "/",
       runScripts: "outside-only",
     });
@@ -29,6 +31,8 @@ for (const lang of locales) {
       localeURL,
       pick,
       communityUI,
+      demoCatalog,
+      modelCover,
       createQuickView,
     });
     if (section === "jobs") {
@@ -85,6 +89,20 @@ for (const lang of locales) {
       d.head.append(link);
     }
     await fs.writeFile(dir + "/" + section + ".html", dom.serialize());
+    if (section === "market") {
+      d.querySelectorAll(
+        "[data-prerender],title,meta[name=description],link[rel=canonical],link[hreflang]",
+      ).forEach((el) => el.remove());
+      d.querySelector("#catalog").hidden = true;
+      d.head.append(d.createComment("detail-head"));
+      d.querySelector("main").prepend(d.createComment("detail-intro"));
+      detailShells[lang] = dom.serialize();
+    }
     dom.window.close();
   }
 }
+
+await fs.writeFile(
+  ".sites-runtime/pages/detail-shells.json",
+  JSON.stringify(detailShells),
+);
