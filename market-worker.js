@@ -89,6 +89,15 @@ export async function market(request, env) {
     try {
       if (!(await migrateMetadata(env.DB, env.BUCKET)))
         return json({ error: "indexing" }, 503);
+      const user = trustedUid(request, env);
+      if (
+        user &&
+        request.method === "POST" &&
+        (await env.DB.prepare("SELECT actor FROM blocked_authors WHERE actor=?")
+          .bind(await profileId(user))
+          .first())
+      )
+        return json({ error: "forbidden" }, 403);
       env = {
         ...env,
         BUCKET: indexedStore(

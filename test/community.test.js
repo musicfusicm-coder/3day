@@ -9,6 +9,7 @@ function fixture(legacy = new Map()) {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync("drizzle/0000_catalog.sql", "utf8"));
   sql.exec(readFileSync("drizzle/0001_upload_leases.sql", "utf8"));
+  sql.exec(readFileSync("drizzle/0002_moderation.sql", "utf8"));
   const DB = {
     prepare(query) {
       const stmt = sql.prepare(query);
@@ -573,4 +574,54 @@ test("catalog and discussion paginate a dataset of 1000 models and 10000 comment
   assert.ok(page.next);
   const discussion = await (await call("community/" + id)).json();
   assert.ok(discussion.comments.length && discussion.comments.length < 10000);
+});
+
+test("admin resources enforce the allowlist, block authors and retain history after purge", async () => {
+  const { moderation } = await import("../worker/moderation.js");
+  const id = crypto.randomUUID(),
+    origin = "https://3day.example";
+  const { call, DB, BUCKET } = fixture(
+    new Map([["catalog/" + id, JSON.stringify(item(id))]]),
+  );
+  const admin = (path, body, user = "second") =>
+    moderation(
+      new Request(origin + "/api/admin/" + path, {
+        method: body ? "POST" : "GET",
+        headers: { Origin: origin, "oai-authenticated-user-id": user },
+        body: body && JSON.stringify(body),
+      }),
+      {
+        DB,
+        BUCKET,
+        SITE_ORIGIN: origin,
+        ADMIN_PROFILE_IDS: [hash("first"), hash("second")].join(","),
+      },
+    );
+  assert.equal((await admin("authors", null, "stranger")).status, 403);
+  assert.equal(
+    (await (await admin("authors")).json()).items[0].key,
+    hash("owner"),
+  );
+  assert.equal(
+    (await admin("authors", { key: hash("owner"), action: "block" })).status,
+    200,
+  );
+  assert.equal(
+    (await call("community/" + id, "owner", { act: "comment", text: "hey" }))
+      .status,
+    403,
+  );
+  await admin("authors", { key: hash("owner"), action: "unblock" });
+  const key = (await (await admin("models")).json()).items[0].key;
+  assert.equal((await admin("models", { key, action: "delete" })).status, 400);
+  await admin("models", { key, action: "hide" });
+  assert.equal(
+    (await admin("hidden", { key: "hidden/" + key, action: "delete" })).status,
+    200,
+  );
+  assert.equal((await call("models/" + id)).status, 404);
+  assert.deepEqual(
+    new Set((await (await admin("history")).json()).items.map((x) => x.action)),
+    new Set(["block", "unblock", "hide", "delete"]),
+  );
 });

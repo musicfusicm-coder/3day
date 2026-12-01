@@ -56,3 +56,14 @@ export async function profileId(uid) {
     n.toString(16).padStart(2, "0"),
   ).join("");
 }
+
+export async function adminProfile(request, env) {
+  const uid = trustedUid(request, env);
+  if (!uid) return null;
+  const actor = await profileId(uid);
+  const allowed = [
+    env.ADMIN_PROFILE_ID || "",
+    ...(env.ADMIN_PROFILE_IDS || "").split(","),
+  ];
+  return allowed.some((id) => id.trim() === actor) ? actor : null;
+}

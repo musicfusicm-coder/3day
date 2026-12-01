@@ -128,7 +128,7 @@ export function indexedStore(
   const get = async (key) => {
     if (binary(key)) return bucket.get(key);
     const row = await db
-      .prepare("SELECT value,etag FROM records WHERE key=?")
+      .prepare("SELECT value,etag FROM records WHERE key=? AND hidden=0")
       .bind(key)
       .first();
     return row ? { etag: row.etag, json: () => JSON.parse(row.value) } : null;
@@ -168,7 +168,7 @@ export function indexedStore(
             columns +
             ") SELECT " +
             placeholders +
-            " FROM upload_leases WHERE id=? AND actor=? AND expires>unixepoch()",
+            " FROM upload_leases WHERE id=? AND actor=? AND expires>unixepoch() AND actor NOT IN (SELECT actor FROM blocked_authors)",
         )
         .bind(...values(key, JSON.stringify(info)), info.id, info.profile);
       const remove = db
@@ -314,7 +314,7 @@ export function indexedStore(
       };
     },
     async catalog(q) {
-      const filters = ["kind='catalog'"],
+      const filters = ["kind='catalog' AND hidden=0"],
         args = [];
       const group = q.get("group");
       if (group === "official" || group === "community") {

@@ -12,6 +12,7 @@ export const records = sqliteTable(
     category: text("category"),
     mode: text("mode"),
     search: text("search"),
+    hidden: integer("hidden").notNull().default(0),
   },
   (t) => [
     index("catalog_order").on(t.kind, t.created, t.key),
@@ -36,3 +37,13 @@ export const uploadLeases = sqliteTable(
     index("upload_expiry").on(t.expires),
   ],
 );
+export const moderationLog = sqliteTable("moderation_log", {
+  id: text("id").primaryKey(),
+  actor: text("actor").notNull(),
+  action: text("action").notNull(),
+  target: text("target").notNull(),
+  date: text("date").notNull(),
+});
+export const blockedAuthors = sqliteTable("blocked_authors", {
+  actor: text("actor").primaryKey(),
+});

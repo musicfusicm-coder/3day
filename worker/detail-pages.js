@@ -33,12 +33,14 @@ async function details(kind, id, env, lang) {
     return record ? { model: await record.json() } : null;
   }
   if (!(await migrateMetadata(env.DB, env.BUCKET))) throw Error("indexing");
-  const byKey = env.DB.prepare("SELECT value FROM records WHERE key=?");
+  const byKey = env.DB.prepare(
+    "SELECT value FROM records WHERE hidden=0 AND key=?",
+  );
   const query =
     kind === "model"
       ? byKey.bind("catalog/" + id)
       : env.DB.prepare(
-          "SELECT value FROM records WHERE kind='catalog' AND actor=? ORDER BY created DESC,key DESC LIMIT 1",
+          "SELECT value FROM records WHERE hidden=0 AND kind='catalog' AND actor=? ORDER BY created DESC,key DESC LIMIT 1",
         ).bind(id);
   const row = await query.first();
   if (!row) return null;

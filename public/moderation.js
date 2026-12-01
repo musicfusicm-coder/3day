@@ -7,7 +7,9 @@ async function refresh(append = false) {
   section.disabled = more.disabled = true;
   try {
     const r = await fetch(
-      "/api/admin?" +
+      "/api/admin/" +
+        section.value +
+        "?" +
         new URLSearchParams({
           section: section.value,
           after: append ? after : "",
@@ -20,7 +22,7 @@ async function refresh(append = false) {
       const row = document.createElement("article"),
         heading = document.createElement("h2"),
         detail = document.createElement("p");
-      heading.textContent = item.title || item.model;
+      heading.textContent = item.title || item.model || item.key;
       detail.textContent = item.date
         ? item.date +
           " · " +
@@ -28,7 +30,12 @@ async function refresh(append = false) {
             hide: "Скрытие",
             restore: "Восстановление",
             dismiss: "Жалоба закрыта",
-          }[item.action]
+            block: "Блокировка",
+            unblock: "Разблокировка",
+            delete: "Окончательное удаление",
+          }[item.action] +
+          " · " +
+          item.moderator
         : item.comment || item.kind;
       row.append(heading, detail);
       if (["metrics", "history"].includes(section.value)) {
@@ -42,17 +49,33 @@ async function refresh(append = false) {
         row.append(link);
       }
       for (const [action, label] of section.value === "hidden"
-        ? [["restore", "Восстановить"]]
-        : [
-            ["hide", "Скрыть"],
-            ["dismiss", "Закрыть жалобу"],
-          ]) {
+        ? [
+            ...(item.kind === "erasing" ? [] : [["restore", "Восстановить"]]),
+            ["delete", "Удалить навсегда"],
+          ]
+        : section.value === "models"
+          ? [["hide", "Скрыть"]]
+          : section.value === "authors"
+            ? [
+                item.blocked
+                  ? ["unblock", "Разблокировать"]
+                  : ["block", "Заблокировать"],
+              ]
+            : [
+                ["hide", "Скрыть"],
+                ["dismiss", "Закрыть жалобу"],
+              ]) {
         const button = document.createElement("button");
         button.textContent = label;
         button.onclick = async () => {
+          if (
+            action === "delete" &&
+            !confirm("Удалить без возможности восстановления?")
+          )
+            return;
           button.disabled = true;
           try {
-            const response = await fetch("/api/admin", {
+            const response = await fetch("/api/admin/" + section.value, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ key: item.key, action }),
