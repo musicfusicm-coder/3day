@@ -88,10 +88,23 @@ for (const lang of locales) {
       link.href = siteOrigin + path;
       d.head.append(link);
     }
+    for (const [property, content] of Object.entries({
+      "og:title": d.title,
+      "og:description": desc.content,
+      "og:image":
+        siteOrigin +
+        (section === "studio" ? "/img/wireframe.webp" : "/img/hero.webp"),
+      "og:url": canonical.href,
+    })) {
+      const tag = d.createElement("meta");
+      tag.setAttribute("property", property);
+      tag.content = content;
+      d.head.append(tag);
+    }
     await fs.writeFile(dir + "/" + section + ".html", dom.serialize());
     if (section === "market") {
       d.querySelectorAll(
-        "[data-prerender],title,meta[name=description],link[rel=canonical],link[hreflang]",
+        "[data-prerender],title,meta[property^=og],meta[name=description],link[rel=canonical],link[hreflang]",
       ).forEach((el) => el.remove());
       d.querySelector("#catalog").hidden = true;
       d.head.append(d.createComment("detail-head"));

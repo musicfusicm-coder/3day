@@ -102,6 +102,12 @@ export async function publish(request, bucket, uid, limit) {
     author = textField(form, "author", 64),
     description = String(form.get("description") || "").trim();
   if (description.length > 800) return json({ error: "fields" }, 400);
+  const license = form.get("license");
+  if (
+    form.get("rights") !== "yes" ||
+    !["personal", "commercial", "cc-by-4"].includes(license)
+  )
+    return json({ error: "rightsRequired" }, 400);
   const mode = textField(form, "mode", 16),
     price = Number(form.get("price")),
     email = textField(form, "email", 200);
@@ -188,6 +194,8 @@ export async function publish(request, bucket, uid, limit) {
     title,
     author,
     description,
+    license,
+    rightsAcceptedAt: new Date().toISOString(),
     mode,
     category,
     format,

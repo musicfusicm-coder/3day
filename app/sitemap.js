@@ -9,6 +9,7 @@ export default function sitemap() {
       "jobs/",
       "market/",
       "studio/",
+      "rules/",
       ...works.map((work) => "work/" + work.id + "/"),
     ].map((path) => ({ url: siteOrigin + "/" + lang + "/" + path })),
   );

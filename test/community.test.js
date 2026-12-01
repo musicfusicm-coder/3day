@@ -497,3 +497,80 @@ test("server-rendered user model and portfolio share public fields with the API"
   assert.equal(profile.querySelector("a").textContent, m.title);
   assert.ok(!model.documentElement.outerHTML.includes(m.email));
 });
+
+test("moderation requires the configured identity and hides models from public reads until restored", async () => {
+  const { moderation } = await import("../worker/moderation.js");
+  const id = crypto.randomUUID(),
+    origin = "https://3day.example";
+  const { call, DB, BUCKET } = fixture(
+    new Map([["catalog/" + id, JSON.stringify(item(id))]]),
+  );
+  const admin = (user, body, query = "") =>
+    moderation(
+      new Request(origin + "/api/admin" + query, {
+        method: body ? "POST" : "GET",
+        headers: { Origin: origin, "oai-authenticated-user-id": user },
+        body: body && JSON.stringify(body),
+      }),
+      { DB, BUCKET, SITE_ORIGIN: origin, ADMIN_PROFILE_ID: hash("moderator") },
+    );
+  assert.equal((await admin("stranger")).status, 403);
+  assert.equal(
+    (await call("models/" + id + "/report", "reader", {})).status,
+    200,
+  );
+  const [report] = (await (await admin("moderator")).json()).items;
+  assert.equal(report.title, "Model 0");
+  assert.equal(
+    (await admin("moderator", { key: report.key, action: "hide" })).status,
+    200,
+  );
+  for (const path of ["", "/file", "/cover"])
+    assert.equal((await call("models/" + id + path)).status, 404);
+  assert.equal(
+    (await (await call("models?ids=" + id)).json()).models.length,
+    0,
+  );
+  const [hidden] = (
+    await (await admin("moderator", undefined, "?section=hidden")).json()
+  ).items;
+  assert.equal(
+    (await admin("moderator", { key: hidden.key, action: "restore" })).status,
+    200,
+  );
+  assert.equal((await call("models/" + id)).status, 200);
+});
+
+test("catalog and discussion paginate a dataset of 1000 models and 10000 comments", async () => {
+  const { sql, call } = fixture(),
+    id = crypto.randomUUID();
+  const insert = sql.prepare(
+    "INSERT INTO records(key,value,etag,kind,model,created) VALUES(?,?,'1',?,?,?)",
+  );
+  sql.exec("BEGIN");
+  for (let n = 0; n < 1000; n++) {
+    const m = item(n === 0 ? id : crypto.randomUUID(), "owner", n);
+    insert.run("catalog/" + m.id, JSON.stringify(m), "catalog", m.id, m.date);
+  }
+  for (let n = 0; n < 10000; n++) {
+    const comment = {
+      id: crypto.randomUUID(),
+      user: hash("reader"),
+      text: "Test",
+      time: new Date(1700000000000 + n).toISOString(),
+    };
+    insert.run(
+      "community/" + id + "/comments/" + comment.id,
+      JSON.stringify(comment),
+      "comments",
+      id,
+      comment.time,
+    );
+  }
+  sql.exec("COMMIT");
+  const page = await (await call("models")).json();
+  assert.equal(page.models.length, 32);
+  assert.ok(page.next);
+  const discussion = await (await call("community/" + id)).json();
+  assert.ok(discussion.comments.length && discussion.comments.length < 10000);
+});

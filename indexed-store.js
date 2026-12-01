@@ -154,7 +154,7 @@ export function indexedStore(
       }
       const result = await db
         .prepare(
-          "INSERT INTO upload_leases(id,actor,expires) SELECT ?,?,unixepoch()+3600 WHERE (SELECT count(*) FROM records WHERE kind='catalog' AND actor=?)+(SELECT count(*) FROM upload_leases WHERE actor=? AND expires>unixepoch())<?",
+          "INSERT INTO upload_leases(id,actor,expires) SELECT ?,?,unixepoch()+3600 WHERE (SELECT count(*) FROM records WHERE kind IN ('catalog','hidden-catalog') AND actor=?)+(SELECT count(*) FROM upload_leases WHERE actor=? AND expires>unixepoch())<?",
         )
         .bind(id, actor, actor, actor, limit)
         .run();

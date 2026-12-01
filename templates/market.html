@@ -695,7 +695,9 @@
         <button id="load" hidden data-t="more"></button>
       </section>
     </main>
-    <footer class="wrap foot"><b>3Day</b></footer>
+    <footer class="wrap foot">
+      <b>3Day</b> · <a class="rules-link" data-t="rules"></a>
+    </footer>
     <dialog id="detail" aria-labelledby="modelTitle">
       <div class="quick-layout">
         <div class="quick-media">
@@ -795,6 +797,21 @@
             accept="image/jpeg,image/png"
         /></label>
         <p class="info" data-t="visibility"></p>
+        <label
+          ><span data-t="license"></span
+          ><select required name="license">
+            <option value="" data-t="chooseLicense"></option>
+            <option value="personal" data-t="personal"></option>
+            <option value="commercial" data-t="commercial"></option>
+            <option value="cc-by-4">CC BY 4.0</option>
+          </select></label
+        >
+        <label
+          ><input required type="checkbox" name="rights" value="yes" /><span
+            data-t="rights"
+          ></span
+        ></label>
+        <a class="rules-link" data-t="rules"></a>
         <p role="status" id="result"></p>
         <button class="primary" data-t="publish" id="submit"></button
         ><a id="sign" target="_top" hidden data-t="sign"></a>

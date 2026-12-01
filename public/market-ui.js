@@ -4,6 +4,30 @@ import { readAPI } from "/api-read.js";
 import { activeLocale, locales, localeURL } from "/i18n.js";
 import { communityUI } from "/community-ui.js";
 const labels = {
+  license: ["Лицензия", "License", "Լիցենզիա"],
+  chooseLicense: ["Выберите лицензию", "Select a license", "Ընտրեք լիցենզիա"],
+  personal: ["Личное использование", "Personal use", "Անձնական օգտագործում"],
+  commercial: [
+    "Коммерческое использование готовых изделий",
+    "Commercial use of finished products",
+    "Պատրաստի արտադրանքի առևտրային օգտագործում",
+  ],
+  rights: [
+    "У меня есть права на публикацию и выдачу выбранной лицензии",
+    "I have the rights to publish and grant this license",
+    "Ես իրավունք ունեմ հրապարակելու և տրամադրելու ընտրված լիցենզիան",
+  ],
+  rules: ["Правила и лицензии", "Rules and licenses", "Կանոններ և լիցենզիաներ"],
+  rightsRequired: [
+    "Подтвердите права и выберите лицензию",
+    "Confirm your rights and choose a license",
+    "Հաստատեք իրավունքները և ընտրեք լիցենզիա",
+  ],
+  legacyLicense: [
+    "Лицензию уточните у автора",
+    "Ask the author about licensing",
+    "Լիցենզիան ճշտեք հեղինակից",
+  ],
   quickView: ["Быстрый просмотр", "Quick view", "Արագ դիտում"],
   fullDetail: ["На страницу модели", "View model details", "Բացել մոդելի էջը"],
   resetView: ["Сбросить ракурс", "Reset view", "Վերականգնել տեսքը"],
@@ -212,6 +236,9 @@ const categories = [
   modes = ["show", "free", "paid"];
 const options = (select, keys) =>
   keys.forEach((k) => select.add(new Option(T(k), k)));
+document
+  .querySelectorAll(".rules-link")
+  .forEach((a) => (a.href = "/" + lang + "/rules/"));
 document.querySelector('nav a[data-t="title"]').href =
   "/" + lang + "/market/" + "#catalog";
 const shell = document.querySelector("main");
@@ -295,6 +322,20 @@ const quickView = createQuickView({
   showActions,
 });
 function showActions(m, actions, inPreview = false) {
+  const licenseLink = E(
+    "a",
+    T("license") +
+      " · " +
+      (m.license === "cc-by-4"
+        ? "CC BY 4.0"
+        : T(
+            ["personal", "commercial"].includes(m.license)
+              ? m.license
+              : "legacyLicense",
+          )),
+  );
+  licenseLink.href = "/" + lang + "/rules/#licenses";
+  actions.append(licenseLink);
   if (m.mode === "free") {
     const a = E("a", T("download") + " " + m.format.toUpperCase(), "primary");
     a.href = file(m);

@@ -6,6 +6,8 @@ const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 async function upload(changes = {}, length = "auto") {
   const form = new FormData();
   for (const [k, v] of Object.entries({
+    rights: "yes",
+    license: "personal",
     title: "Ring",
     category: "jewelry",
     author: "Studio",
@@ -45,6 +47,8 @@ async function upload(changes = {}, length = "auto") {
 }
 test("publication validates cover signatures, checkout origin and reserved author identity", async () => {
   for (const [data, error] of [
+    [{ rights: "" }, "rightsRequired"],
+    [{ license: "unknown" }, "rightsRequired"],
     [{ cover: "no image" }, "cover"],
     [{ checkout: "https://example.test/pay" }, "checkoutInvalid"],
     [{ checkout: "https://gumroad.com.example.test/shop" }, "checkoutInvalid"],

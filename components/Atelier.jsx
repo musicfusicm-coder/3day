@@ -249,6 +249,9 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
         <a className="brand" href={base}>
           3Day
         </a>
+        <a href={link("rules")}>
+          {t("Правила и контакты", "Rules and contact", "Կանոններ և կապ")}
+        </a>
         <small>© 2026 3Day 3D Studio</small>
         <a href={link("jobs")}>{nav[2][0]}</a>
       </footer>
