@@ -70,7 +70,7 @@ test("paid files, showcase models and oversized OBJ show cover only", () => {
     ["paid", "obj", 512],
     ["show", "", 0],
     ["free", "obj", 9 * 1024 * 1024],
-    ["free", "stl", 1024],
+    ["free", "step", 1024],
   ]) {
     component.open(
       {

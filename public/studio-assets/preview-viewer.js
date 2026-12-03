@@ -1,7 +1,8 @@
 import * as T from "./three.js";
 import { canvasPainter } from "./canvas-preview.js";
+import { parseSTL } from "./stl-mesh.js";
 import { parseOBJ } from "./obj-mesh.js";
-export function createViewer(stage, text, label) {
+export function createViewer(stage, payload, label, format = "obj") {
   const material = new T.MeshStandardMaterial({
     color: 0xc7ae88,
     metalness: 0.82,
@@ -25,7 +26,10 @@ export function createViewer(stage, text, label) {
     canvas.remove();
   }
   try {
-    model = parseOBJ(text, material, "Invalid OBJ");
+    model =
+      format === "stl"
+        ? parseSTL(payload, material)
+        : parseOBJ(payload, material, "Invalid OBJ");
     const scene = new T.Scene();
     scene.add(model);
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });

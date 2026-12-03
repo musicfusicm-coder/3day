@@ -185,9 +185,9 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
                           "Աշխատանք Հայաստանում և դիմումներ",
                         ),
                         t(
-                          "Просмотр, трансформация и экспорт OBJ",
-                          "Inspect, transform and export OBJ files",
-                          "OBJ ֆայլերի դիտում և արտահանում",
+                          "Просмотр, трансформация и экспорт OBJ/STL",
+                          "Inspect, transform and export OBJ/STL files",
+                          "OBJ/STL ֆայլերի դիտում և արտահանում",
                         ),
                       ][i]
                     }

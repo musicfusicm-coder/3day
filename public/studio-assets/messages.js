@@ -1,6 +1,6 @@
 export const words = {
   studio: ["3D-мастерская", "3D studio", "3D աշխատանոց"],
-  open: ["Открыть OBJ", "Open OBJ", "Բացել OBJ"],
+  open: ["Открыть OBJ/STL", "Open OBJ/STL", "Բացել OBJ/STL"],
   home: ["Главная", "Home", "Գլխավոր"],
   drag: [
     "Перетащите для вращения · прокрутите для приближения",
@@ -11,7 +11,11 @@ export const words = {
   solid: ["Поверхность", "Solid", "Մակերես"],
   wire: ["Сетка", "Wireframe", "Ցանց"],
   model: ["Параметры модели", "Model settings", "Մոդելի պարամետրեր"],
-  unit: ["Единицы исходного OBJ", "Source OBJ units", "Բնօրինակ OBJ-ի միավորը"],
+  unit: [
+    "Единицы исходного OBJ/STL",
+    "Source OBJ/STL units",
+    "Բնօրինակ OBJ/STL-ի միավորը",
+  ],
   scale: ["Масштаб, %", "Scale, %", "Մասշտաբ, %"],
   turn: ["Поворот вокруг Z, °", "Z rotation, °", "Շրջում Z առանցքի շուրջ, °"],
   bounds: ["Габариты, мм", "Dimensions, mm", "Չափեր, մմ"],
@@ -20,9 +24,9 @@ export const words = {
   download: ["Скачать модель", "Download model", "Ներբեռնել մոդելը"],
   format: ["Формат файла", "File format", "Ֆայլի ձևաչափ"],
   local: [
-    "Файл обрабатывается на устройстве. Экспорт без ограничений по количеству. Импорт OBJ переносит геометрию.",
-    "Files are processed on your device. Export as often as you like. OBJ import reads geometry.",
-    "Ֆայլը մշակվում է ձեր սարքում։ Արտահանումների քանակն անսահմանափակ է։ OBJ-ից ներմուծվում է երկրաչափությունը։",
+    "Файл обрабатывается на устройстве. Экспорт без ограничений по количеству. Импорт OBJ/STL переносит геометрию.",
+    "Files are processed on your device. Export as often as you like. OBJ/STL import reads geometry.",
+    "Ֆայլը մշակվում է ձեր սարքում։ Արտահանումների քանակն անսահմանափակ է։ OBJ/STL-ից ներմուծվում է երկրաչափությունը։",
   ],
   glb: [
     "Модель для веб-просмотра. Размеры записываются в метрах.",
@@ -45,9 +49,9 @@ export const words = {
     "Նմուշ · ոլորված մատանի",
   ],
   invalid: [
-    "В OBJ не найдена корректная треугольная сетка.",
-    "No valid triangle mesh found in the OBJ.",
-    "OBJ-ում վավեր եռանկյուն ցանց չի գտնվել։",
+    "В OBJ/STL не найдена корректная треугольная сетка.",
+    "No valid triangle mesh found in the OBJ/STL.",
+    "OBJ/STL-ում վավեր եռանկյուն ցանց չի գտնվել։",
   ],
   error: [
     "Не удалось обработать файл.",

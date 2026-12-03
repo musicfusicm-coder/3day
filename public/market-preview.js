@@ -54,7 +54,7 @@ export function createQuickView({
     showActions(model, actions, true);
     byId("viewerBar").hidden = !(
       model.mode === "free" &&
-      model.format?.toLowerCase() === "obj" &&
+      ["obj", "stl"].includes(model.format?.toLowerCase()) &&
       (model.builtIn || model.size <= MAX_PREVIEW_BYTES)
     );
     dialog.showModal();
@@ -98,10 +98,12 @@ export function createQuickView({
       if (!response.ok) throw Error("Model unavailable");
       const blob = await response.blob();
       if (blob.size > MAX_PREVIEW_BYTES) throw Error("Model too large");
-      const text = await blob.text();
+      const format = active?.model.format?.toLowerCase();
+      const payload =
+        format === "stl" ? await blob.arrayBuffer() : await blob.text();
       if (signal.aborted || !dialog.open) return;
       stage.hidden = false;
-      viewer = module.createViewer(stage, text, image.alt);
+      viewer = module.createViewer(stage, payload, image.alt, format);
       image.hidden = true;
       activate.hidden = true;
       tools.hidden = false;

@@ -1,3 +1,4 @@
+import { parseSTL } from "./stl-mesh.js";
 import { parseOBJ } from "./obj-mesh.js";
 import { activeLocale, pick, localeURL } from "../i18n.js";
 import { inputScaleMillimeters, exportScaleFromMillimeters } from "./units.js";
@@ -177,15 +178,21 @@ $("file").onchange = async (e) => {
   if (!f) return;
   if (f.size > 8 * 1024 * 1024) {
     $("status").textContent = {
-      ru: "Максимальный размер OBJ — 8 МиБ",
-      en: "Maximum OBJ size: 8 MiB",
-      hy: "OBJ-ի առավելագույն չափը՝ 8 ՄիԲ",
+      ru: "Максимальный размер OBJ/STL — 8 МиБ",
+      en: "Maximum OBJ/STL size: 8 MiB",
+      hy: "OBJ/STL-ի առավելագույն չափը՝ 8 ՄիԲ",
     }[lang];
     e.target.value = "";
     return;
   }
   try {
-    install(parseOBJ(await f.text(), material, tr("invalid")), f.name);
+    const ext = f.name.split(".").pop().toLowerCase();
+    if (!["stl", "obj"].includes(ext)) throw Error(tr("invalid"));
+    const mesh =
+      ext === "stl"
+        ? parseSTL(await f.arrayBuffer(), material, tr("invalid"))
+        : parseOBJ(await f.text(), material, tr("invalid"));
+    install(mesh, f.name);
   } catch (err) {
     $("status").textContent = tr("invalid");
   }
@@ -269,7 +276,9 @@ $("download").onclick = async () => {
       link = document.createElement("a");
     link.href = url;
     link.download =
-      (filename.replace(/\.obj$/i, "") || "3Day-twisted-band") + "." + format;
+      (filename.replace(/\.(obj|stl)$/i, "") || "3Day-twisted-band") +
+      "." +
+      format;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     $("status").textContent = tr("ready");
