@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { pick, works } from "./data";
 import "./exhibition.css";
 export default function Exhibition({ lang }) {
@@ -46,7 +46,9 @@ export default function Exhibition({ lang }) {
   const [community, update] = useState([]),
     [selected, setSelected] = useState("twist-vase"),
     [interactive, enable] = useState(false),
+    [intro, setIntro] = useState(false),
     [failed, fail] = useState(false);
+  const introDecision = useRef(null), journey = useRef(null), hero = useRef(null);
   const source = useRef(null),
     moving = useRef(null),
     target = useRef(null),
@@ -68,6 +70,57 @@ export default function Exhibition({ lang }) {
     .slice(0, 3);
   if (!picks.some((m) => m.id === selected)) picks[2] = current;
   const rotate = t("Вращать в 3D", "Rotate in 3D", "Պտտել 3D-ում");
+  useLayoutEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (introDecision.current === null) {
+      try {
+        const key = "3day-hinge-intro-v1";
+        introDecision.current =
+          !localStorage.getItem(key) &&
+          !motion.matches &&
+          !window.scrollY &&
+          !window.location.hash;
+        if (introDecision.current) localStorage.setItem(key, "1");
+      } catch {
+        introDecision.current = false;
+      }
+    }
+    if (!introDecision.current) return;
+    setIntro(true);
+    const finish = () => setIntro(false);
+    motion.addEventListener("change", finish);
+    return () => motion.removeEventListener("change", finish);
+  }, []);
+  useLayoutEffect(() => {
+    if (!intro) return;
+    const section = journey.current;
+    let frame = 0;
+    function paint() {
+      frame = 0;
+      const bounds = section.getBoundingClientRect();
+      const distance = Math.max(
+        1,
+        bounds.height - section.firstElementChild.offsetHeight,
+      );
+      const progress = Math.min(1, Math.max(0, -bounds.top / distance));
+      section.style.setProperty("--zoom", String(1.24 - progress * 0.24));
+      section.style.setProperty(
+        "--reveal",
+        String(Math.min(1, Math.max(0, (progress - 0.18) / 0.57))),
+      );
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    paint();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [intro]);
   useEffect(() => {
     const c = new AbortController();
     fetch("/api/models", { signal: c.signal })
@@ -148,7 +201,63 @@ export default function Exhibition({ lang }) {
   return (
     <>
       {interactive && <script type="module" src="/exhibit.js" async />}
-      <section className="exHero">
+      {intro && (
+        <section
+          className="exJourney"
+          ref={journey}
+          aria-label={t(
+            "Механический шарнир",
+            "Mechanical hinge",
+            "Մեխանիկական ծխնի",
+          )}
+        >
+          <div
+            className="exScene"
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const box = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty(
+                "--pan",
+                ((e.clientX - box.left) / box.width - 0.5) * 3 + "%",
+              );
+            }}
+            onPointerLeave={(e) =>
+              e.currentTarget.style.removeProperty("--pan")
+            }
+          >
+            <div className="exFrames" aria-hidden="true">
+              <img src="/img/hinge.webp" alt="" />
+              <img src="/img/exploded.webp" alt="" />
+            </div>
+            <div className="exLegend">
+              <strong>
+                {t(
+                  "Механический шарнир",
+                  "Mechanical hinge",
+                  "Մեխանիկական ծխնի",
+                )}
+              </strong>
+              <span>
+                {t(
+                  "Прокрутите, чтобы разобрать",
+                  "Scroll to take it apart",
+                  "Ոլորեք՝ մասերը տեսնելու համար",
+                )}
+              </span>
+            </div>
+            <button
+              className="exSkip"
+              onClick={() => {
+                hero.current.focus({ preventScroll: true });
+                hero.current.scrollIntoView({ behavior: "instant" });
+              }}
+            >
+              {t("Пропустить", "Skip intro", "Բաց թողնել")}
+            </button>
+          </div>
+        </section>
+      )}
+      <section className="exHero" ref={hero} tabIndex={-1}>
         <div className="exCopy">
           <div className="kicker">
             <i />

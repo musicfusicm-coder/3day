@@ -207,3 +207,84 @@ ring-exhibit canvas:active {
     animation: none !important;
   }
 }
+
+.exJourney {
+  height: 185svh;
+  --zoom: 1.24;
+  --reveal: 0;
+  background: #121310;
+}
+.exScene {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #151614;
+}
+.exFrames {
+  position: absolute;
+  inset: -2%;
+  transform: translateX(var(--pan, 0%)) scale(var(--zoom));
+  transition: transform 120ms ease-out;
+}
+.exFrames img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.exFrames img:first-child {
+  opacity: calc(1 - var(--reveal));
+}
+.exFrames img:last-child {
+  opacity: var(--reveal);
+}
+.exScene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #090a09eb, transparent 43%);
+}
+.exLegend,
+.exSkip {
+  position: absolute;
+  z-index: 1;
+  bottom: max(6svh, 26px);
+}
+.exLegend {
+  left: 5vw;
+  right: 5vw;
+  display: grid;
+  gap: 0.7rem;
+  color: #fbf6ea;
+}
+.exLegend strong {
+  font:
+    500 clamp(2rem, 5.7vw, 6rem)/1.05 Georgia,
+    serif;
+}
+.exLegend span {
+  color: #e2d4c2;
+}
+.exSkip {
+  right: 5vw;
+  border: 1px solid #b3a793;
+  border-radius: 2rem;
+  padding: 0.7rem 1.2rem;
+  background: #171814;
+  color: #fff;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .exSkip {
+    top: 15svh;
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exJourney {
+    display: none;
+  }
+}
