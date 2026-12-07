@@ -1,8 +1,102 @@
 import * as T from "./studio-assets/three.js";
 class RingExhibit extends HTMLElement {
+  static get observedAttributes() {
+    return ["data-spin"];
+  }
+  attributeChangedCallback() {
+    this.animateView?.();
+  }
   async connectedCallback() {
     const abort = new AbortController();
     this.stop = abort;
+    let yaw = 0,
+      pitch = 0,
+      zoom = 1,
+      velocity = 0,
+      frame = 0,
+      pointer = null,
+      lastX,
+      lastY,
+      lastTime;
+    const render = () => this.redraw?.(yaw, pitch, zoom);
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const options = { signal: abort.signal };
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const tick = (time) => {
+      frame = 0;
+      const dt = Math.min(40, time - lastTime || 16);
+      lastTime = time;
+      if (pointer !== null || document.hidden || !this.isConnected) return;
+      if (this.dataset.spin === "true") yaw += dt * 0.00045;
+      else if (!motion.matches && Math.abs(velocity) > 0.00003) {
+        yaw += velocity * dt;
+        velocity *= Math.exp(-dt / 150);
+      } else return;
+      render();
+      frame = requestAnimationFrame(tick);
+    };
+    this.animateView = () => {
+      if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    this.resetView = () => {
+      yaw = pitch = velocity = 0;
+      zoom = 1;
+      render();
+    };
+    this.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        this.setPointerCapture(e.pointerId);
+        pointer = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastTime = performance.now();
+        velocity = 0;
+      },
+      options,
+    );
+    this.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerId !== pointer) return;
+        const delta = (e.clientX - lastX) * 0.009,
+          now = performance.now();
+        velocity = clamp(delta / Math.max(8, now - lastTime), -0.012, 0.012);
+        yaw += delta;
+        pitch = clamp(pitch + (e.clientY - lastY) * 0.009, -1.55, 1.55);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastTime = now;
+        render();
+      },
+      options,
+    );
+    this.addEventListener(
+      "lostpointercapture",
+      () => {
+        pointer = null;
+        if (performance.now() - lastTime > 80) velocity = 0;
+        this.animateView();
+      },
+      options,
+    );
+    this.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        zoom = clamp(zoom * Math.exp(-Math.sign(e.deltaY) * 0.09), 0.55, 2.5);
+        render();
+      },
+      { ...options, passive: false },
+    );
+    this.addEventListener("dblclick", this.resetView, options);
+    document.addEventListener("visibilitychange", this.animateView, options);
+    abort.signal.addEventListener("abort", () => cancelAnimationFrame(frame));
+    this.animateView();
     try {
       const response = await fetch(this.dataset.src, { signal: abort.signal });
       if (!response.ok) throw Error();
@@ -51,12 +145,13 @@ class RingExhibit extends HTMLElement {
       object.rotation.set(-0.95, 0.25, -0.38);
       scene.add(object);
       this.append(renderer.domElement);
-      const controls = new T.OrbitControls(camera, renderer.domElement);
-      controls.enableZoom = false;
-      controls.enablePan = false;
-      clean.push(() => controls.dispose());
-      const draw = () => renderer.render(scene, camera);
-      controls.addEventListener("change", draw);
+      const draw = (y = yaw, x = pitch, z = zoom) => {
+        scene.rotation.set(x, y, 0, "XYZ");
+        camera.zoom = z;
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      };
+      this.redraw = draw;
       const resize = new ResizeObserver(() => {
         const w = this.clientWidth,
           h = this.clientHeight;
@@ -70,19 +165,6 @@ class RingExhibit extends HTMLElement {
       camera.position.set(0, 0, 44);
       resize.observe(this);
       clean.push(() => resize.disconnect());
-      this.onpointermove = (e) => {
-        if (
-          e.pointerType !== "mouse" ||
-          e.buttons ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          return;
-        const r = this.getBoundingClientRect();
-        object.rotation.y = 0.25 + ((e.clientX - r.left) / r.width - 0.5) * 0.6;
-        object.rotation.x =
-          -0.95 + ((e.clientY - r.top) / r.height - 0.5) * 0.3;
-        draw();
-      };
       this.dataset.ready = "true";
     } catch {
       if (!abort.signal.aborted)
@@ -92,7 +174,7 @@ class RingExhibit extends HTMLElement {
   disconnectedCallback() {
     this.stop?.abort();
     this.release?.();
-    this.onpointermove = null;
+    this.redraw = this.animateView = this.resetView = null;
   }
 }
 if (!customElements.get("ring-exhibit"))
@@ -112,24 +194,23 @@ function softwareView(host, object) {
   });
   let rx = -0.85,
     ry = 0.35,
-    drag = null,
-    tilt = 0,
-    frame = 0;
+    zoom = 1;
+  let frame = 0;
   function paint() {
     frame = 0;
     const w = canvas.width,
       h = canvas.height,
-      scale = Math.min(w, h) / 29,
+      scale = (Math.min(w, h) * zoom) / 29,
       c = Math.cos(rx),
       s = Math.sin(rx),
-      a = Math.cos(ry + tilt),
-      b = Math.sin(ry + tilt);
+      a = Math.cos(ry),
+      b = Math.sin(ry);
     ctx.clearRect(0, 0, w, h);
     const faces = triangles.map((tri) => {
       const v = tri.map(([x, y, z]) => {
-        const X = a * x + b * z,
-          Z = -b * x + a * z;
-        return [X, y * c - Z * s, y * s + Z * c];
+        const Y = y * c - z * s,
+          Z = y * s + z * c;
+        return [a * x + b * Z, Y, -b * x + a * Z];
       });
       return { v, z: v[0][2] + v[1][2] + v[2][2] };
     });
@@ -171,25 +252,12 @@ function softwareView(host, object) {
     refresh();
   });
   resize.observe(host);
-  canvas.style.touchAction = "none";
-  canvas.onpointerdown = (e) => {
-    drag = [e.clientX, e.clientY];
-    canvas.setPointerCapture(e.pointerId);
-  };
-  canvas.onpointermove = (e) => {
-    if (drag) {
-      ry += (e.clientX - drag[0]) * 0.01;
-      rx += (e.clientY - drag[1]) * 0.01;
-      drag = [e.clientX, e.clientY];
-    } else if (
-      e.pointerType === "mouse" &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      tilt = (e.offsetX / canvas.clientWidth - 0.5) * 0.5;
-    } else return;
+  host.redraw = (yaw, pitch, scale) => {
+    rx = -0.85 + pitch;
+    ry = 0.35 + yaw;
+    zoom = scale;
     refresh();
   };
-  canvas.onlostpointercapture = () => (drag = null);
   return () => {
     resize.disconnect();
     cancelAnimationFrame(frame);

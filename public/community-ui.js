@@ -224,6 +224,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     img.alt = m.title;
     const commerce = E("div", null, "actions");
     showActions(m, commerce);
+    commerce.append(share());
     side.append(
       link(m.author, authorURL(m.profile)),
       E("p", m.description),
@@ -234,7 +235,6 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
           .join(" · "),
       ),
       commerce,
-      share(),
     );
     grid.append(img, side);
     root.append(grid);
@@ -258,6 +258,9 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
         return;
       }
       panel.replaceChildren();
+      commerce
+        .querySelectorAll(".memberAction,.ownerActions")
+        .forEach((el) => el.remove());
       const send = async (data) => {
         try {
           await request(m.id, data);
@@ -272,7 +275,19 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
       if (!m.builtIn && s.signedIn) {
         const api = "/api/models/" + m.id;
         if (s.owner) {
-          panel.append(
+          const menu = E("details", null, "ownerActions"),
+            toggle = E("summary", "⋯"),
+            entries = E("div");
+          toggle.setAttribute(
+            "aria-label",
+            t("Действия автора", "Հեղինակի գործողություններ", "Author actions"),
+          );
+          menu.append(toggle, entries);
+          commerce.append(menu);
+          entries.onclick = () => {
+            menu.open = false;
+          };
+          entries.append(
             action(
               t("Редактировать модель", "Խմբագրել մոդելը", "Edit model"),
               () => {
@@ -344,19 +359,20 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
             ),
           );
       }
-      if (s.signedIn)
-        panel.append(
-          action(
-            s.saved
-              ? t(
-                  "Убрать из сохранённых",
-                  "Հեռացնել պահվածներից",
-                  "Remove bookmark",
-                )
-              : t("Сохранить работу", "Պահպանել աշխատանքը", "Save work"),
-            () => send({ act: "save", value: !s.saved }),
-          ),
+      if (s.signedIn) {
+        const save = action(
+          s.saved
+            ? t(
+                "Убрать из сохранённых",
+                "Հեռացնել պահվածներից",
+                "Remove bookmark",
+              )
+            : t("Сохранить работу", "Պահպանել աշխատանքը", "Save work"),
+          () => send({ act: "save", value: !s.saved }),
         );
+        save.className = "memberAction";
+        commerce.append(save);
+      }
       panel.append(
         E(
           "h2",
@@ -387,7 +403,15 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
         editing = "";
       const qp = new URLSearchParams(location.search),
         angle = qp.get("angle")?.split(",").map(Number);
-      composer.append(context, who, text);
+      const nameLabel = E("label", who.placeholder),
+        questionLabel = E(
+          "label",
+          t("Вопрос о модели", "Հարց մոդելի մասին", "Question about the model"),
+        );
+      who.removeAttribute("placeholder");
+      nameLabel.append(who);
+      questionLabel.append(text);
+      composer.append(context, nameLabel, questionLabel);
       if (angle?.length === 3)
         composer.append(
           E(

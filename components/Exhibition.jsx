@@ -44,17 +44,18 @@ export default function Exhibition({ lang }) {
   );
   base.push(...concepts.slice(1));
   const [community, update] = useState([]),
-    [selected, setSelected] = useState("twist-vase"),
+    [selected, setSelected] = useState("fluted-band"),
     [interactive, enable] = useState(false),
     [intro, setIntro] = useState(false),
+    [spinning, spin] = useState(false),
     [failed, fail] = useState(false);
-  const introDecision = useRef(null), journey = useRef(null), hero = useRef(null);
-  const source = useRef(null),
-    moving = useRef(null),
-    target = useRef(null),
-    authors = useRef(null);
+  const introDecision = useRef(null),
+    journey = useRef(null),
+    hero = useRef(null),
+    source = useRef(null);
   const items = [...community, ...base],
-    current = items.find((m) => m.id === selected) || items[0];
+    picks = base.filter((model) => model.obj || model.id === "hinge"),
+    current = picks.find((model) => model.id === selected) || picks[0];
   const distinct = items.filter(
     (m, i, a) => a.findIndex((x) => x.profile === m.profile) === i,
   );
@@ -65,11 +66,6 @@ export default function Exhibition({ lang }) {
   ]
     .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
     .slice(0, 3);
-  const picks = [...distinct, ...items]
-    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
-    .slice(0, 3);
-  if (!picks.some((m) => m.id === selected)) picks[2] = current;
-  const rotate = t("Вращать в 3D", "Rotate in 3D", "Պտտել 3D-ում");
   useLayoutEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (introDecision.current === null) {
@@ -121,6 +117,12 @@ export default function Exhibition({ lang }) {
       window.removeEventListener("resize", schedule);
     };
   }, [intro]);
+  function choose(id) {
+    setSelected(id);
+    spin(false);
+    enable(false);
+    fail(false);
+  }
   useEffect(() => {
     const c = new AbortController();
     fetch("/api/models", { signal: c.signal })
@@ -146,58 +148,6 @@ export default function Exhibition({ lang }) {
     el.addEventListener("viewererror", error);
     return () => el.removeEventListener("viewererror", error);
   }, []);
-  useEffect(() => {
-    enable(false);
-    fail(false);
-  }, [current.id, current.obj]);
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      const a = source.current.getBoundingClientRect(),
-        b = target.current.getBoundingClientRect();
-      const q = media.matches
-        ? 0
-        : Math.min(
-            1,
-            Math.max(
-              0,
-              scrollY / Math.max(240, b.top + scrollY - innerHeight * 0.38),
-            ),
-          );
-      const p = q * q * (3 - 2 * q);
-      moving.current.style.transform =
-        "translate(" +
-        (b.left - a.left) * p +
-        "px," +
-        (b.top - a.top) * p +
-        "px) scale(" +
-        (1 + (b.width / a.width - 1) * p) +
-        "," +
-        (1 + (b.height / a.height - 1) * p) +
-        ")";
-      moving.current.style.visibility = q >= 1 ? "hidden" : "visible";
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    paint();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    media.addEventListener("change", schedule);
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) authors.current?.classList.add("arrived");
-    });
-    obs.observe(authors.current);
-    return () => {
-      obs.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      media.removeEventListener("change", schedule);
-      cancelAnimationFrame(frame);
-    };
-  }, [selected, community]);
   return (
     <>
       {interactive && <script type="module" src="/exhibit.js" async />}
@@ -284,30 +234,64 @@ export default function Exhibition({ lang }) {
           </div>
         </div>
         <div className="exRight">
-          <div ref={source} className="exStage">
-            <div ref={moving} className="exMoving">
-              <img key={current.id} src={current.image} alt={current.title} />
-              {interactive && current.obj && (
-                <ring-exhibit
-                  key={"mesh-" + current.id}
-                  data-src={current.obj}
-                />
-              )}
-            </div>
-            {current.obj && (
-              <button
-                className="viewSwitch"
-                onClick={() => enable(!interactive)}
-                disabled={failed}
-              >
-                {failed
-                  ? t("Превью", "Preview", "Նախադիտում")
-                  : interactive
-                    ? t("Показать рендер", "Show render", "Ցույց տալ ռենդերը")
-                    : rotate}
-              </button>
+          <div
+            ref={source}
+            className="exStage"
+            onPointerEnter={(e) => {
+              if (current.obj && !failed && e.pointerType === "mouse")
+                enable(true);
+            }}
+            onPointerDown={() => {
+              if (current.obj && !failed) enable(true);
+            }}
+          >
+            <img draggable="false" src={current.image} alt={current.title} />
+            {interactive && current.obj && !failed && (
+              <ring-exhibit
+                key={current.id}
+                data-src={current.obj}
+                data-spin={spinning}
+                aria-label={current.title}
+              />
             )}
           </div>
+          {current.obj && !failed && (
+            <div className="exDial">
+              <span>
+                {t(
+                  "Тяните для поворота · колесо для масштаба",
+                  "Drag to rotate · scroll to zoom",
+                  "Քաշեք՝ պտտելու, ոլորեք՝ մոտեցնելու համար",
+                )}
+              </span>
+              <button
+                aria-pressed={spinning}
+                onClick={() => {
+                  enable(true);
+                  spin(!spinning);
+                }}
+              >
+                {t("Автовращение", "Auto-rotate", "Ինքնապտույտ")}
+              </button>
+              <button
+                onClick={() => {
+                  spin(false);
+                  source.current.querySelector("ring-exhibit")?.resetView?.();
+                }}
+              >
+                {t("Сбросить", "Reset", "Վերակայել")}
+              </button>
+            </div>
+          )}
+          {failed && (
+            <p role="status">
+              {t(
+                "Доступно фото модели",
+                "Model photo available",
+                "Հասանելի է մոդելի նկարը",
+              )}
+            </p>
+          )}
           <div className="exCaption">
             <div>
               <a className="exName" href={current.url}>
@@ -326,7 +310,7 @@ export default function Exhibition({ lang }) {
                   key={m.id}
                   aria-pressed={selected === m.id}
                   aria-label={m.title}
-                  onClick={() => setSelected(m.id)}
+                  onClick={() => choose(m.id)}
                 >
                   <img src={m.image} alt="" />
                 </button>
@@ -345,9 +329,9 @@ export default function Exhibition({ lang }) {
           </a>
         </div>
         <div className="cards">
-          {top.map((m, i) => (
+          {top.map((m) => (
             <a key={m.id} className="card" href={m.url}>
-              <div className="cover" ref={i === 0 ? target : null}>
+              <div className="cover">
                 <img src={m.image} alt={m.title} />
               </div>
               <div className="cardfoot">
@@ -360,7 +344,7 @@ export default function Exhibition({ lang }) {
           ))}
         </div>
       </section>
-      <section ref={authors} className="exAuthors">
+      <section className="exAuthors">
         <h2>{t("Авторы", "Creators", "Հեղինակներ")}</h2>
         {distinct.slice(0, 6).map((m) => (
           <a

@@ -108,7 +108,7 @@
         z-index: -1;
         background:
           linear-gradient(90deg, #101110 1%, transparent 55%),
-          url("/img/ring.webp") center 48% / cover;
+          url("/img/catalog-band.webp") center 48% / cover;
       }
       .hero .wrap {
         padding: 44px 0;
@@ -670,6 +670,82 @@
       #viewerStatus:empty {
         display: none;
       }
+      .socialPage form {
+        gap: 16px;
+      }
+      .socialPage form label {
+        display: grid;
+        gap: 8px;
+      }
+      .socialPage form p:empty {
+        display: none;
+      }
+      .toolbar input,
+      select,
+      .socialPage form input,
+      textarea {
+        padding: 10px 16px;
+        min-height: 44px;
+        border-radius: 6px;
+      }
+      select {
+        appearance: none;
+        padding-right: 42px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23dacfbf' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+      }
+      .languagePicker {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .languagePicker > span {
+        position: absolute;
+        left: 10px;
+        display: flex;
+        pointer-events: none;
+      }
+      .languagePicker select {
+        padding-left: 34px;
+        background-color: transparent;
+      }
+      .languagePicker option {
+        background: #20211f;
+      }
+      .actions {
+        align-items: center;
+        gap: 8px;
+      }
+      .actions a.modelLicense {
+        order: 5;
+        flex-basis: 100%;
+        border: 0;
+        padding: 4px 0;
+        text-decoration: underline;
+        color: #c5c2b7;
+        font-size: 14px;
+      }
+      .ownerActions summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 8px 14px;
+        border: 1px solid #555447;
+        border-radius: 6px;
+      }
+      .ownerActions {
+        position: relative;
+      }
+      .ownerActions div {
+        position: absolute;
+        z-index: 2;
+        background: #20211f;
+        padding: 6px;
+        display: grid;
+        gap: 4px;
+        right: 0;
+        min-width: max-content;
+      }
     </style>
   </head>
   <body>
@@ -679,11 +755,25 @@
         <a id="work" data-t="portfolio"></a
         ><a href="#catalog" data-t="title" aria-current="page"></a
         ><a id="studio" data-t="tools"></a
-        ><select id="language" aria-label="Language">
-          <option value="ru">RU</option>
-          <option value="hy">HY</option>
-          <option value="en">EN</option>
-        </select>
+        ><span class="languagePicker"
+          ><span aria-hidden="true"
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <ellipse cx="12" cy="12" rx="4" ry="9" />
+              <path d="M3 12h18" /></svg></span
+          ><select id="language" aria-label="Language">
+            <option value="ru">RU</option>
+            <option value="hy">HY</option>
+            <option value="en">EN</option>
+          </select></span
+        >
       </nav>
     </header>
     <main>

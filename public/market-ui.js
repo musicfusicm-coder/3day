@@ -334,6 +334,7 @@ function showActions(m, actions, inPreview = false) {
               : "legacyLicense",
           )),
   );
+  licenseLink.className = "modelLicense";
   licenseLink.href = "/" + lang + "/rules/#licenses";
   actions.append(licenseLink);
   if (m.mode === "free") {
