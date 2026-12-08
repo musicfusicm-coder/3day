@@ -40,7 +40,12 @@ function setLang() {
     .querySelectorAll("[data-i]")
     .forEach((el) => (el.textContent = tr(el.dataset.i)));
   $("lang").value = lang;
-  $("home").href = $("back").href = lang === "ru" ? "/" : "/" + lang + "/";
+  const base = "/" + lang + "/";
+  $("home").href = $("back").href = lang === "ru" ? "/" : base;
+  if ($("navWork")) $("navWork").href = base + "work/";
+  if ($("navMarket")) $("navMarket").href = base + "market/";
+  if ($("navJobs")) $("navJobs").href = base + "jobs/";
+  if ($("navStudio")) $("navStudio").href = base + "studio/";
   $("filename").textContent = filename || tr("sample");
   $("formatHint").textContent = tr($("format").value);
   $("fallback").textContent = tr("nogpu");
@@ -79,7 +84,7 @@ function sample() {
   root.add(new T.Mesh(geometry, material));
   return root;
 }
-function fit() {
+function fit(dirVec) {
   if (!controls) return;
   const box = new T.Box3().setFromObject(model),
     center = box.getCenter(new T.Vector3()),
@@ -90,10 +95,9 @@ function fit() {
       2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect),
     ),
     distance = (radius / Math.sin(fov / 2)) * 1.04;
+  const dir = dirVec || new T.Vector3(0.55, 0.32, 0.87);
   controls.target.copy(center);
-  camera.position
-    .copy(center)
-    .addScaledVector(new T.Vector3(0.55, 0.32, 0.87).normalize(), distance);
+  camera.position.copy(center).addScaledVector(dir.normalize(), distance);
   camera.near = radius / 1000;
   camera.far = distance * 100;
   camera.updateProjectionMatrix();
@@ -134,10 +138,17 @@ function update() {
     scale > 0 &&
     scale <= 100000;
   $("download").disabled = !valid;
+  const paramErr = $("paramError");
   if (!valid) {
-    $("status").textContent = tr("number");
+    if (paramErr) {
+      paramErr.textContent = tr("number");
+      paramErr.hidden = false;
+    } else {
+      $("status").textContent = tr("number");
+    }
     return false;
   }
+  if (paramErr) paramErr.hidden = true;
   $("status").textContent = "";
   model.scale.setScalar(inputScaleMillimeters(scale, Number($("unit").value)));
   model.rotation.z = (rotation * Math.PI) / 180;
@@ -172,9 +183,7 @@ function install(root, name) {
   fit();
   setLang();
 }
-$("choose").onclick = () => $("file").click();
-$("file").onchange = async (e) => {
-  const f = e.target.files[0];
+async function loadDroppedOrSelectedFile(f) {
   if (!f) return;
   if (f.size > 8 * 1024 * 1024) {
     $("status").textContent = {
@@ -182,7 +191,6 @@ $("file").onchange = async (e) => {
       en: "Maximum OBJ/STL size: 8 MiB",
       hy: "OBJ/STL-ի առավելագույն չափը՝ 8 ՄիԲ",
     }[lang];
-    e.target.value = "";
     return;
   }
   try {
@@ -196,9 +204,64 @@ $("file").onchange = async (e) => {
   } catch (err) {
     $("status").textContent = tr("invalid");
   }
+}
+$("choose").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  await loadDroppedOrSelectedFile(e.target.files[0]);
   e.target.value = "";
 };
-$("fit").onclick = fit;
+stage.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  stage.classList.add("dragover");
+  if ($("dropOverlay")) $("dropOverlay").hidden = false;
+});
+stage.addEventListener("dragleave", (e) => {
+  if (e.relatedTarget && stage.contains(e.relatedTarget)) return;
+  stage.classList.remove("dragover");
+  if ($("dropOverlay")) $("dropOverlay").hidden = true;
+});
+stage.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  stage.classList.remove("dragover");
+  if ($("dropOverlay")) $("dropOverlay").hidden = true;
+  await loadDroppedOrSelectedFile(e.dataTransfer?.files?.[0]);
+});
+$("fit").onclick = () => fit();
+document.querySelectorAll("[data-cam]").forEach((btn) => {
+  btn.onclick = () => {
+    const map = {
+      iso: new T.Vector3(0.55, 0.32, 0.87),
+      top: new T.Vector3(0, 1, 0.01),
+      front: new T.Vector3(0, 0.01, 1),
+      side: new T.Vector3(1, 0.01, 0),
+    };
+    fit(map[btn.dataset.cam]);
+  };
+});
+if ($("resetParams")) {
+  $("resetParams").onclick = () => {
+    $("scale").value = 100;
+    $("turn").value = 0;
+    $("unit").value = 1;
+    if (update()) fit();
+  };
+}
+if ($("sampleSelect")) {
+  $("sampleSelect").onchange = async (e) => {
+    const val = e.target.value;
+    if (val === "sample") {
+      install(sample(), "");
+      return;
+    }
+    try {
+      const r = await fetch("/models/" + val + ".obj");
+      if (!r.ok) throw Error();
+      install(parseOBJ(await r.text(), material, tr("invalid")), val + ".obj");
+    } catch {
+      $("status").textContent = tr("error");
+    }
+  };
+}
 for (const id of ["scale", "unit", "turn"])
   $(id).onchange = () => {
     if (update()) fit();
@@ -293,6 +356,7 @@ $("download").onclick = async () => {
 install(sample(), "");
 const preset = query.get("model");
 if (["faceted-band", "fluted-band", "twist-vase"].includes(preset)) {
+  if ($("sampleSelect")) $("sampleSelect").value = preset;
   try {
     const r = await fetch("/models/" + preset + ".obj");
     if (!r.ok) throw Error();

@@ -184,6 +184,18 @@ const labels = {
     "Ֆայլը գերազանցում է նշված չափը։",
   ],
   clear: ["Сбросить автора", "Clear author", "Մաքրել հեղինակին"],
+  jobsNav: ["Вакансии", "Jobs", "Աշխատանք"],
+  openInStudio: [
+    "Открыть в 3D-студии",
+    "Open in 3D Studio",
+    "Բացել 3D Ստուդիայում",
+  ],
+  resetFilters: ["Сбросить фильтры", "Reset filters", "Մաքրել ֆիլտրերը"],
+  signInPrompt: [
+    "Войдите, чтобы сохранять работы, оставлять вопросы и публиковать модели.",
+    "Sign in to save works, ask questions, or publish models.",
+    "Մուտք գործեք՝ աշխատանքները պահելու, հարցեր տալու կամ հրապարակելու համար։",
+  ],
 };
 const lang = activeLocale(),
   n = locales.indexOf(lang);
@@ -204,6 +216,7 @@ document
   .forEach((el) => (el.textContent = T(el.dataset.t)));
 $("brand").href = "/" + lang + "/";
 $("work").href = "/" + lang + "/work/";
+if ($("jobs")) $("jobs").href = "/" + lang + "/jobs/";
 $("studio").href = "/" + lang + "/studio/";
 const language = $("language");
 
@@ -281,7 +294,8 @@ let entries = [],
   profile = "",
   cursor = null,
   failed = false,
-  busy = false;
+  busy = false,
+  signedIn = null;
 for (const g of ["all", "official", "community"]) {
   const b = E("button", T(g));
   b.onclick = () => {
@@ -416,7 +430,30 @@ function draw() {
   loadButton.hidden = !cursor && !failed;
   loadButton.disabled = busy;
   loadButton.textContent = T(failed ? "retry" : "more");
-  if (!list.length) grid.append(E("p", T("no"), "empty"));
+  if (!list.length) {
+    const emptyBox = E("div", null, "emptyBox");
+    emptyBox.append(E("p", T("no"), "empty"));
+    const hasFilters =
+      Boolean(search.value.trim()) ||
+      category.value !== "cats" ||
+      mode.value !== "modes" ||
+      Boolean(profile) ||
+      group !== "all";
+    if (hasFilters) {
+      const resetBtn = E("button", T("resetFilters"));
+      resetBtn.type = "button";
+      resetBtn.onclick = () => {
+        search.value = "";
+        category.value = "cats";
+        mode.value = "modes";
+        profile = "";
+        group = "all";
+        refresh();
+      };
+      emptyBox.append(resetBtn);
+    }
+    grid.append(emptyBox);
+  }
   for (const m of list) {
     const b = E("a", null, "card"),
       img = E("img");
@@ -470,6 +507,7 @@ async function load() {
     if (!res.ok) throw Error();
     const data = await res.json();
     if (version !== generation) return;
+    if (typeof data.signedIn === "boolean") signedIn = data.signedIn;
     entries = [
       ...new Map([...entries, ...data.models].map((m) => [m.id, m])).values(),
     ].sort((a, b) => b.date.localeCompare(a.date));
@@ -504,13 +542,42 @@ for (const close of document.querySelectorAll(".close")) {
   close.setAttribute("aria-label", T("close"));
   close.onclick = () => close.closest("dialog").close();
 }
+async function syncUploadAuthBanner() {
+  const banner = $("authBanner");
+  const signTop = $("signTop");
+  if (!banner || !signTop) return;
+  const signUrl =
+    "/signin-with-chatgpt?return_to=" +
+    encodeURIComponent(location.pathname + location.search);
+  signTop.href = signUrl;
+  if (signedIn === null) {
+    try {
+      const r = await readAPI("/api/session");
+      if (r.ok) signedIn = Boolean((await r.json()).signedIn);
+    } catch {
+      // ignore session check failure
+    }
+  }
+  banner.hidden = signedIn !== false;
+}
 openForm.onclick = () => {
   $("result").textContent = "";
+  $("sign").hidden = true;
   $("uploader").showModal();
+  void syncUploadAuthBanner();
 };
 form.onsubmit = async (e) => {
   e.preventDefault();
   const data = new FormData(form);
+  if (!form.elements.license.value || !form.elements.rights.checked) {
+    $("result").textContent = T("rightsRequired");
+    return;
+  }
+  const coverFile = data.get("cover");
+  if (coverFile && !["image/jpeg", "image/png"].includes(coverFile.type)) {
+    $("result").textContent = T("cover");
+    return;
+  }
   if (
     data.get("file").size > 32 * 1024 * 1024 ||
     data.get("cover").size > 3 * 1024 * 1024

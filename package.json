@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs --prod",
     "build": "next build --webpack && node scripts/package.mjs",
     "test": "node --test",
     "lint": "eslint .",

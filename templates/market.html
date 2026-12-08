@@ -9,6 +9,12 @@
       name="description"
       content="Авторские 3D-модели 3Day и работы сообщества. Каталог, просмотр и скачивание файлов."
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <style>
       * {
         box-sizing: border-box;
@@ -21,7 +27,7 @@
         background: #101110;
         color: #f2efe7;
         font:
-          16px/1.4 Inter,
+          16px/1.45 "Inter",
           Arial,
           sans-serif;
       }
@@ -50,10 +56,10 @@
       select,
       input,
       textarea {
-        background: #20211f;
+        background: #1c1d1c;
         color: inherit;
-        border: 1px solid #494940;
-        border-radius: 2px;
+        border: 1px solid #454640;
+        border-radius: 3px;
       }
       button,
       select,
@@ -62,7 +68,8 @@
       }
       button:hover,
       a:hover {
-        color: #dfbf92;
+        color: #ccba9e;
+        border-color: #ccba9e;
       }
       header {
         height: 76px;
@@ -70,23 +77,28 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        border-bottom: 1px solid #35362f;
+        border-bottom: 1px solid #454640;
         padding: 0 5vw;
+        background: #101110;
       }
       header strong {
-        font-size: 23px;
-        letter-spacing: 0.3em;
+        font-size: 22px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
       }
       nav {
         display: flex;
-        gap: 2rem;
+        gap: 1.8rem;
         align-items: center;
       }
       nav a {
-        font-size: 15px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #b5b5ae;
       }
       nav a[aria-current] {
-        color: #dfbf92;
+        color: #ccba9e;
       }
       .wrap {
         width: min(1400px, 90%);
@@ -99,7 +111,7 @@
         display: flex;
         align-items: center;
         overflow: hidden;
-        border-bottom: 1px solid #383831;
+        border-bottom: 1px solid #454640;
       }
       .hero:before {
         content: "";
@@ -114,29 +126,33 @@
         padding: 44px 0;
       }
       .hero h1 {
-        font-size: clamp(3rem, 6.6vw, 6.8rem);
-        line-height: 0.97;
-        font-weight: 550;
-        letter-spacing: -0.055em;
+        font-size: clamp(2.8rem, 6.2vw, 6.2rem);
+        line-height: 0.94;
+        font-weight: 800;
+        letter-spacing: -0.05em;
         text-transform: uppercase;
         margin: 0 0 1rem;
         max-width: 720px;
       }
       .hero p {
-        color: #d2d0c8;
-        max-width: 440px;
-        line-height: 1.55;
+        color: #b5b5ae;
+        max-width: 460px;
+        line-height: 1.6;
         margin: 0 0 1.2rem;
       }
       .primary {
-        background: #eadfce;
-        color: #191916;
-        border-color: #eadfce;
+        background: #f2efe7;
+        color: #101110;
+        border-color: #f2efe7;
         font-weight: 600;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.04em;
       }
       .primary:hover {
-        background: white;
-        color: #171812;
+        background: #ccba9e;
+        border-color: #ccba9e;
+        color: #101110;
       }
       .toolbar {
         display: flex;
@@ -154,8 +170,12 @@
       }
       #status {
         margin: 0 0 1.1rem;
-        color: #b8b6ab;
-        font-size: 14px;
+        color: #b5b5ae;
+        font:
+          500 12px/1.4 "JetBrains Mono",
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
       }
       .grid {
         display: grid;
@@ -168,13 +188,17 @@
         flex-direction: column;
         text-align: left;
         padding: 0;
-        background: #181917;
+        background: #1c1d1c;
+        border: 1px solid #454640;
         color: inherit;
         overflow: hidden;
-        transition: background 0.2s;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
       }
       .card:hover {
-        background: #20221e;
+        background: #242522;
+        border-color: #ccba9e;
       }
       .card img {
         width: 100%;
@@ -746,6 +770,70 @@
         right: 0;
         min-width: max-content;
       }
+      .breadcrumbs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 14px;
+        color: #b9b7ad;
+      }
+      .mediaWrap {
+        position: relative;
+        background: #232420;
+      }
+      .mediaWrap > img {
+        width: 100%;
+        max-height: 60vh;
+        object-fit: contain;
+        display: block;
+        cursor: pointer;
+      }
+      .heartBadge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: rgba(16, 17, 16, 0.86);
+        border: 1px solid #5a5950;
+        border-radius: 4px;
+        color: #f2efe7;
+        font-size: 13px;
+      }
+      .heartBadge[aria-pressed="true"] {
+        border-color: #db99a9;
+        color: #db99a9;
+      }
+      .authBanner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        border: 1px solid #6b6352;
+        background: #22231e;
+        font-size: 14px;
+      }
+      .emptyBox {
+        grid-column: 1 / -1;
+        padding: 2.5rem 1.5rem;
+        border: 1px solid #35362f;
+        background: #171815;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .emptyBox .empty {
+        padding: 0;
+        margin: 0;
+      }
     </style>
   </head>
   <body>
@@ -754,7 +842,7 @@
       <nav>
         <a id="work" data-t="portfolio"></a
         ><a href="#catalog" data-t="title" aria-current="page"></a
-        ><a id="studio" data-t="tools"></a
+        ><a id="jobs" data-t="jobsNav"></a><a id="studio" data-t="tools"></a
         ><span class="languagePicker"
           ><span aria-hidden="true"
             ><svg
@@ -806,6 +894,12 @@
                 data-t="wireView"
               ></button>
               <button type="button" id="backCover" data-t="backCover"></button>
+              <a
+                id="openStudioFromQuick"
+                class="socialLink"
+                hidden
+                data-t="openInStudio"
+              ></a>
             </div>
           </div>
           <p id="viewerStatus" role="status"></p>
@@ -831,6 +925,16 @@
           <h2 data-t="publish"></h2>
           <button class="close" type="button">×</button>
         </header>
+        <div id="authBanner" class="authBanner" hidden>
+          <span data-t="auth"></span>
+          <a
+            id="signTop"
+            class="primary"
+            target="_top"
+            data-t="sign"
+            style="padding: 8px 14px; border-radius: 3px"
+          ></a>
+        </div>
         <div class="pair">
           <label
             ><span data-t="name"></span

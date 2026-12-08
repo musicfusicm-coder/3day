@@ -45,34 +45,126 @@ const sections = [
 export default async function Rules({ params }) {
   const { lang } = await params;
   const email = process.env.STUDIO_CONTACT_EMAIL;
+  const base = "/" + lang + "/";
   return (
-    <main
-      style={{
-        maxWidth: "52rem",
-        margin: "3rem auto",
-        padding: "0 1.5rem",
-        lineHeight: 1.65,
-      }}
-    >
-      <a href={"/" + lang + "/"}>3Day</a>
-      <h1>
-        {pick(
-          ["Правила площадки", "Marketplace policies", "Հարթակի կանոններ"],
-          lang,
-        )}
-      </h1>
-      {sections.map(([id, title, body]) => (
-        <section key={id} id={id}>
-          <h2>{pick(title, lang)}</h2>
-          <p>{pick(body, lang)}</p>
-          {id === "licenses" && (
-            <a href="https://creativecommons.org/licenses/by/4.0/">
-              Creative Commons Attribution 4.0
-            </a>
+    <>
+      <header className="siteHeader">
+        <a className="brandLockup" href={base} aria-label="3Day 3D Studio">
+          <span className="brand">3Day</span>
+          <span className="brandSub">3D STUDIO · DAVIT</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href={base + "work/"}>
+            {pick(["Проекты", "Work", "Նախագծեր"], lang)}
+          </a>
+          <a href={base + "market/"}>
+            {pick(["3D-модели", "3D models", "3D մոդելներ"], lang)}
+          </a>
+          <a href={base + "studio/"}>
+            {pick(["3D-мастерская", "Studio", "3D ստուդիա"], lang)}
+          </a>
+          <a href={base + "jobs/"}>
+            {pick(["Вакансии", "Jobs", "Աշխատանք"], lang)}
+          </a>
+          <a href={base + "rules/"} aria-current="page">
+            {pick(["Правила", "Rules", "Կանոններ"], lang)}
+          </a>
+        </nav>
+      </header>
+      <main
+        style={{
+          maxWidth: "54rem",
+          margin: "3.5rem auto",
+          padding: "0 1.5rem",
+          lineHeight: 1.65,
+        }}
+      >
+        <div className="kicker" style={{ marginBottom: 14 }}>
+          <i />
+          3Day / LEGAL &amp; POLICIES
+        </div>
+        <h1
+          style={{
+            fontSize: "clamp(34px, 4.5vw, 56px)",
+            textTransform: "uppercase",
+            letterSpacing: "-0.04em",
+          }}
+        >
+          {pick(
+            ["Правила площадки", "Marketplace policies", "Հարթակի կանոններ"],
+            lang,
           )}
-          {id === "reports" && email && <a href={"mailto:" + email}>{email}</a>}
-        </section>
-      ))}
-    </main>
+        </h1>
+        {sections.map(([id, title, body]) => (
+          <section
+            key={id}
+            id={id}
+            style={{
+              marginTop: "2rem",
+              padding: "24px",
+              border: "1px solid var(--line)",
+              background: "var(--surface)",
+            }}
+          >
+            <h2 style={{ fontSize: 22, marginBottom: 12 }}>
+              {pick(title, lang)}
+            </h2>
+            <p style={{ color: "var(--mute)" }}>{pick(body, lang)}</p>
+            {id === "licenses" && (
+              <a
+                className="textlink"
+                style={{ marginTop: 12 }}
+                href="https://creativecommons.org/licenses/by/4.0/"
+              >
+                Creative Commons Attribution 4.0 →
+              </a>
+            )}
+            {id === "reports" && email && (
+              <a
+                className="textlink"
+                style={{ marginTop: 12 }}
+                href={"mailto:" + email}
+              >
+                {email}
+              </a>
+            )}
+          </section>
+        ))}
+      </main>
+      <footer className="siteFooter">
+        <div className="footerMain">
+          <a className="brandLockup" href={base}>
+            <span className="brand">3Day</span>
+            <span className="brandSub">3D DESIGNER &amp; MARKETPLACE</span>
+          </a>
+          <div className="footerLinks">
+            <a href={base + "work/"}>
+              {pick(["Проекты", "Work", "Նախագծեր"], lang)}
+            </a>
+            <a href={base + "market/"}>
+              {pick(["3D-модели", "3D models", "3D մոդելներ"], lang)}
+            </a>
+            <a href={base + "studio/"}>
+              {pick(["3D-мастерская", "Studio", "3D ստուդիա"], lang)}
+            </a>
+            <a href={base + "jobs/"}>
+              {pick(["Вакансии", "Jobs", "Աշխատանք"], lang)}
+            </a>
+          </div>
+        </div>
+        <div className="footerBottom">
+          <span>© 2026 3Day 3D Studio</span>
+          <div className="footerLegal">
+            <a href="#privacy">
+              {pick(["Конфиденциальность", "Privacy", "Գաղտնիություն"], lang)}
+            </a>
+            <a href="#terms">{pick(["Условия", "Terms", "Պայմաններ"], lang)}</a>
+            <a href="#licenses">
+              {pick(["Лицензии", "Licenses", "Լիցենզիաներ"], lang)}
+            </a>
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }

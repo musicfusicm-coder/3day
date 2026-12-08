@@ -56,7 +56,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
       }
     });
   let note;
-  function page(title) {
+  function page(title, crumbs = []) {
     const root = E("article", null, "socialPage wrap");
     const serverTitle =
       document.getElementById("detailIntro") && document.title;
@@ -64,11 +64,14 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     document.title = serverTitle || title + " · 3Day";
     note = E("p", null, "info");
     note.setAttribute("role", "status");
-    root.append(
-      link("‹ " + T("title"), "/" + lang + "/market/"),
-      E("h1", title),
-      note,
-    );
+    const navTrail = E("nav", null, "breadcrumbs");
+    navTrail.setAttribute("aria-label", "Breadcrumb");
+    navTrail.append(link(T("title"), "/" + lang + "/market/"));
+    for (const [label, href] of crumbs) {
+      navTrail.append(E("span", "/"));
+      navTrail.append(href ? link(label, href) : E("span", label));
+    }
+    root.append(navTrail, E("h1", title), note);
     return root;
   }
   function card(m) {
@@ -216,12 +219,29 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
     }
   }
   async function model(m) {
-    const root = page(m.title),
+    const root = page(m.title, [
+        [T(m.category), "/" + lang + "/market/"],
+        [m.title, null],
+      ]),
       grid = E("div", null, "productGrid"),
+      mediaWrap = E("div", null, "mediaWrap"),
       img = E("img"),
+      heartBtn = E(
+        "button",
+        "♡ " + t("Сохранить", "Պահպանել", "Save"),
+        "heartBadge",
+      ),
       side = E("div");
+    heartBtn.type = "button";
+    heartBtn.setAttribute("aria-pressed", "false");
+    heartBtn.title = t(
+      "Двойной клик по изображению сохраняет работу",
+      "Կրկնակի սեղմումը պահպանում է աշխատանքը",
+      "Double-click image to save work",
+    );
     img.src = cover(m);
     img.alt = m.title;
+    mediaWrap.append(img, heartBtn);
     const commerce = E("div", null, "actions");
     showActions(m, commerce);
     commerce.append(share());
@@ -236,7 +256,7 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
       ),
       commerce,
     );
-    grid.append(img, side);
+    grid.append(mediaWrap, side);
     root.append(grid);
     const panel = E("section");
     root.append(panel);
@@ -319,24 +339,30 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
                 title.focus();
               },
             ),
-            action(
-              t("Удалить модель", "Ջնջել մոդելը", "Delete model"),
-              async () => {
-                if (
-                  !confirm(
-                    t(
-                      "Удалить публикацию и её файлы?",
-                      "Ջնջե՞լ հրապարակումն ու ֆայլերը։",
-                      "Delete this listing and its files?",
-                    ),
-                  )
-                )
-                  return;
-                const r = await readAPI(api, { method: "DELETE" });
-                if (r.ok) location.href = "/" + lang + "/market/";
-                else note.textContent = T("storage");
-              },
-            ),
+            action(t("Удалить модель", "Ջնջել մոդելը", "Delete model"), () => {
+              const confirmBox = E("div", null, "authBanner");
+              confirmBox.append(
+                E(
+                  "span",
+                  t(
+                    "Удалить публикацию и её файлы?",
+                    "Ջնջե՞լ հրապարակումն ու ֆայլերը։",
+                    "Delete this listing and its files?",
+                  ),
+                ),
+              );
+              const yesBtn = action(
+                t("Подтвердить удаление", "Հաստատել ջնջումը", "Confirm delete"),
+                async () => {
+                  const r = await readAPI(api, { method: "DELETE" });
+                  if (r.ok) location.href = "/" + lang + "/market/";
+                  else note.textContent = T("storage");
+                },
+              );
+              const cancelBtn = action(T("close"), () => confirmBox.remove());
+              confirmBox.append(yesBtn, cancelBtn);
+              panel.prepend(confirmBox);
+            }),
           );
         } else
           panel.append(
@@ -359,6 +385,19 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
             ),
           );
       }
+      const toggleSavedState = async () => {
+        if (!s.signedIn) {
+          note.textContent = T("signInPrompt");
+          return;
+        }
+        await send({ act: "save", value: !s.saved });
+      };
+      heartBtn.setAttribute("aria-pressed", String(Boolean(s.saved)));
+      heartBtn.textContent = s.saved
+        ? "♥ " + t("Сохранено", "Պահված է", "Saved")
+        : "♡ " + t("Сохранить", "Պահպանել", "Save");
+      heartBtn.onclick = toggleSavedState;
+      img.ondblclick = toggleSavedState;
       if (s.signedIn) {
         const save = action(
           s.saved
@@ -372,6 +411,15 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
         );
         save.className = "memberAction";
         commerce.append(save);
+      } else {
+        const signBanner = E("div", null, "authBanner");
+        const signLink = link(
+          T("sign"),
+          "/signin-with-chatgpt?return_to=" +
+            encodeURIComponent(location.pathname + location.search),
+        );
+        signBanner.append(E("span", T("signInPrompt")), signLink);
+        panel.append(signBanner);
       }
       panel.append(
         E(

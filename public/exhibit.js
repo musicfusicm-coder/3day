@@ -94,6 +94,41 @@ class RingExhibit extends HTMLElement {
       { ...options, passive: false },
     );
     this.addEventListener("dblclick", this.resetView, options);
+    this.addEventListener(
+      "keydown",
+      (e) => {
+        const step = e.shiftKey ? 0.24 : 0.12;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          yaw -= step;
+          render();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          yaw += step;
+          render();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          pitch = clamp(pitch - step, -1.55, 1.55);
+          render();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          pitch = clamp(pitch + step, -1.55, 1.55);
+          render();
+        } else if (e.key === "+" || e.key === "=") {
+          e.preventDefault();
+          zoom = clamp(zoom * 1.12, 0.55, 2.5);
+          render();
+        } else if (e.key === "-" || e.key === "_") {
+          e.preventDefault();
+          zoom = clamp(zoom / 1.12, 0.55, 2.5);
+          render();
+        } else if (e.key === "0" || e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          this.resetView();
+        }
+      },
+      options,
+    );
     document.addEventListener("visibilitychange", this.animateView, options);
     abort.signal.addEventListener("abort", () => cancelAnimationFrame(frame));
     this.animateView();

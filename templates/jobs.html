@@ -7,16 +7,23 @@
     name="description"
     content="Вакансии ювелирного CAD и 3D-моделирования в Армении. Поиск, сравнение, отклики и план обучения."
   /><title>Вакансии в Армении · 3Day</title
-  ><style>
+  ><link rel="preconnect" href="https://fonts.googleapis.com" /><link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  /><link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  /><style>
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      background: #111210;
-      color: #f3f1e9;
+      background: #101110;
+      color: #f2efe7;
       font:
-        16px/1.5 Inter,
+        16px/1.5 "Inter",
         Arial,
         sans-serif;
       color-scheme: dark;
@@ -38,43 +45,46 @@
       flex-wrap: wrap;
     }
     header {
-      border-bottom: 1px solid #383935;
+      border-bottom: 1px solid #454640;
       justify-content: space-between;
     }
     .logo {
-      letter-spacing: 0.35em;
-      font-size: 24px;
+      letter-spacing: 0.28em;
+      font-size: 22px;
       font-weight: 700;
+      text-transform: uppercase;
       color: inherit;
       text-decoration: none;
     }
     a {
-      color: #e1c8aa;
+      color: #ccba9e;
     }
     h1 {
-      font-size: clamp(38px, 5vw, 76px);
-      line-height: 1.06;
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 800;
+      line-height: 0.98;
       letter-spacing: -0.05em;
+      text-transform: uppercase;
       margin: 24px 0 16px;
     }
     h2,
     h3 {
-      line-height: 1.22;
+      line-height: 1.2;
       letter-spacing: -0.025em;
     }
     h2 {
-      font-size: 28px;
+      font-size: 26px;
     }
     h3 {
       margin: 8px 0;
-      font-size: 23px;
+      font-size: 22px;
     }
     .muted,
     small {
-      color: #b7b7ae;
+      color: #b5b5ae;
     }
     .tabs {
-      border-bottom: 1px solid #383935;
+      border-bottom: 1px solid #454640;
       margin: 22px 0;
     }
     .tabs button {
@@ -84,8 +94,8 @@
       padding: 14px 4px;
     }
     .tabs .on {
-      border-bottom: 2px solid #dbc2a6;
-      color: #ead3b3;
+      border-bottom: 2px solid #ccba9e;
+      color: #ccba9e;
     }
     input,
     select,
@@ -93,9 +103,9 @@
     button {
       font: inherit;
       color: inherit;
-      background: #1e201d;
-      border: 1px solid #484943;
-      border-radius: 4px;
+      background: #1c1d1c;
+      border: 1px solid #454640;
+      border-radius: 3px;
       padding: 9px 12px;
       max-width: 100%;
     }
@@ -104,11 +114,12 @@
     }
     button:hover,
     button:focus-visible {
-      border-color: #ccbda9;
+      border-color: #ccba9e;
     }
     .primary {
-      background: #e8d7bf;
-      color: #191917;
+      background: #f2efe7;
+      color: #101110;
+      border-color: #f2efe7;
       font-weight: 600;
     }
     .filters {
@@ -252,9 +263,50 @@
         font-size: 14px;
       }
     }
+    header nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    header nav a {
+      font-size: 14px;
+      color: inherit;
+    }
+    header nav a[aria-current="page"] {
+      color: #e1c8aa;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 6px;
+    }
+    .pipeline .stat {
+      border: 1px solid #383935;
+      background: #1a1b18;
+      padding: 10px 14px;
+      display: grid;
+      gap: 2px;
+    }
+    .pipeline .stat strong {
+      font-size: 20px;
+      color: #ead3b3;
+    }
+    @media (max-width: 640px) {
+      .pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
   </style>
   <header>
     <a class="logo" id="home" href="/">3Day</a>
+    <nav aria-label="Primary">
+      <a id="navWork" href="/ru/work/"></a>
+      <a id="navMarket" href="/ru/market/"></a>
+      <a id="navJobs" href="/ru/jobs/" aria-current="page"></a>
+      <a id="navStudio" href="/ru/studio/"></a>
+    </nav>
     <div class="row">
       <a id="back" href="/"></a
       ><select id="language" aria-label="Language">
@@ -267,6 +319,7 @@
   <main>
     <h1 id="heading"></h1>
     <p id="sub" class="muted"></p>
+    <div id="pipeline" class="pipeline" aria-label="Application pipeline"></div>
     <nav class="tabs" id="tabs"></nav>
     <section id="app"></section>
   </main>
@@ -629,7 +682,16 @@
       },
       hide = () => $("#modal").close();
     document.documentElement.lang = lang;
-    $("#home").href = $("#back").href = "/" + lang + "/";
+    const base = "/" + lang + "/";
+    $("#home").href = $("#back").href = base;
+    $("#navWork").href = base + "work/";
+    $("#navWork").textContent = t("Портфолио", "Portfolio", "Պորտֆոլիո");
+    $("#navMarket").href = base + "market/";
+    $("#navMarket").textContent = t("3D-модели", "3D models", "3D մոդելներ");
+    $("#navJobs").href = base + "jobs/";
+    $("#navJobs").textContent = t("Вакансии", "Jobs", "Աշխատանք");
+    $("#navStudio").href = base + "studio/";
+    $("#navStudio").textContent = t("3D-мастерская", "3D Studio", "3D Ստուդիա");
     $("#language").value = lang;
     $("#language").onchange = (e) =>
       (location.href = localeURL("jobs", e.target.value));
@@ -740,79 +802,118 @@
     }
     function cards() {
       const arr = filtered();
+      const compareNotice =
+        state.compare.length === 1
+          ? '<p class="muted small">' +
+            t(
+              "Выбрана 1 вакансия — отметьте ещё 1, чтобы сравнить условия.",
+              "1 listing selected — pick 1 more to compare side-by-side.",
+              "Ընտրված է 1 հաստիք․ նշեք ևս 1-ը համեմատելու համար։",
+            ) +
+            "</p>"
+          : state.compare.length >= 2
+            ? '<p class="small">' +
+              button(
+                t(
+                  "Открыть сравнение (" + state.compare.length + ")",
+                  "Open comparison (" + state.compare.length + ")",
+                  "Բացել համեմատումը (" + state.compare.length + ")",
+                ),
+                "tab",
+                2,
+                "primary",
+              ) +
+              "</p>"
+            : "";
       $("#results").innerHTML =
         "<small>" +
         t("Найдено", "Results", "Գտնվել է") +
         " · " +
         arr.length +
         "</small>" +
-        arr
-          .map((j) => {
-            const m = meta(j.id);
-            return (
-              '<article class="card"><div class="head"><div><span class="tag">' +
-              esc(j.co || na()) +
-              " · " +
-              esc(place(j) || na()) +
-              (j.archive ? " · " + arch : "") +
-              "</span><h3>" +
-              esc(tr(j.title)) +
-              '</h3></div><span class="muted">' +
-              esc(prettySalary(j)) +
-              '</span></div><div class="chips">' +
-              j.skills
-                .map((s) => '<span class="chip">' + esc(s) + "</span>")
-                .join("") +
-              "</div><p>" +
-              esc(tr(j.desc) || na()) +
-              '</p><p class="muted small">' +
-              format +
-              " · " +
-              modes[j.mode] +
-              " &nbsp; " +
-              experience +
-              " · " +
-              asMonth(j.exp) +
-              " &nbsp; " +
-              posted +
-              " · " +
-              date(j.pub) +
-              " &nbsp; " +
-              source +
-              " · " +
-              link(j) +
-              '</p><div class="row">' +
-              button(
-                m.saved
-                  ? t(
-                      "Убрать из сохранённых",
-                      "Unsave",
-                      "Հեռացնել պահպանվածներից",
-                    )
-                  : save,
-                "save",
-                j.id,
-              ) +
-              button(
-                state.compare.includes(j.id)
-                  ? t(
-                      "Убрать из сравнения",
-                      "Remove from comparison",
-                      "Հանել համեմատումից",
-                    )
-                  : labels[2],
-                "compare",
-                j.id,
-              ) +
-              button(
-                t("Мой отклик", "My application", "Իմ դիմումը"),
-                "detail",
-                j.id,
-              ) +
-              "</div></article>"
-            );
-          })
-          .join("");
+        compareNotice +
+        (arr.length === 0
+          ? '<div class="card"><p>' +
+            t(
+              "По текущим фильтрам вакансий не найдено.",
+              "No listings match your current filters.",
+              "Նշված ֆիլտրերով հաստիքներ չգտնվեցին։",
+            ) +
+            "</p>" +
+            button(
+              t("Сбросить фильтры", "Reset filters", "Մաքրել ֆիլտրերը"),
+              "reset",
+              "",
+              "primary",
+            ) +
+            "</div>"
+          : arr
+              .map((j) => {
+                const m = meta(j.id);
+                return (
+                  '<article class="card"><div class="head"><div><span class="tag">' +
+                  esc(j.co || na()) +
+                  " · " +
+                  esc(place(j) || na()) +
+                  (j.archive ? " · " + arch : "") +
+                  "</span><h3>" +
+                  esc(tr(j.title)) +
+                  '</h3></div><span class="muted">' +
+                  esc(prettySalary(j)) +
+                  '</span></div><div class="chips">' +
+                  j.skills
+                    .map((s) => '<span class="chip">' + esc(s) + "</span>")
+                    .join("") +
+                  "</div><p>" +
+                  esc(tr(j.desc) || na()) +
+                  '</p><p class="muted small">' +
+                  format +
+                  " · " +
+                  modes[j.mode] +
+                  " &nbsp; " +
+                  experience +
+                  " · " +
+                  asMonth(j.exp) +
+                  " &nbsp; " +
+                  posted +
+                  " · " +
+                  date(j.pub) +
+                  " &nbsp; " +
+                  source +
+                  " · " +
+                  link(j) +
+                  '</p><div class="row">' +
+                  button(
+                    m.saved
+                      ? t(
+                          "Убрать из сохранённых",
+                          "Unsave",
+                          "Հեռացնել պահպանվածներից",
+                        )
+                      : save,
+                    "save",
+                    j.id,
+                  ) +
+                  button(
+                    state.compare.includes(j.id)
+                      ? t(
+                          "Убрать из сравнения",
+                          "Remove from comparison",
+                          "Հանել համեմատումից",
+                        )
+                      : labels[2],
+                    "compare",
+                    j.id,
+                  ) +
+                  button(
+                    t("Мой отклик", "My application", "Իմ դիմումը"),
+                    "detail",
+                    j.id,
+                  ) +
+                  "</div></article>"
+                );
+              })
+              .join(""));
     }
     function compare() {
       const chosen = state.compare.map(job).filter(Boolean);
@@ -826,6 +927,16 @@
           ) +
           "</p>"
         );
+      const hintOne =
+        chosen.length === 1
+          ? '<p class="muted">' +
+            t(
+              "Добавьте ещё одну вакансию во вкладке «Вакансии», чтобы сравнить их рядом.",
+              "Add 1 more listing from the Jobs tab to compare them side-by-side.",
+              "Ավելացրեք ևս մեկ հաստիք «Աշխատանք» բաժնից՝ կողք կողքի համեմատելու համար։",
+            ) +
+            "</p>"
+          : "";
       const rows = [
         [company, (j) => esc(j.co)],
         [city, (j) => esc(place(j))],
@@ -839,6 +950,7 @@
         [source, link],
       ];
       return (
+        hintOne +
         '<div class="scroll"><table><thead><tr><th></th>' +
         chosen.map((j) => "<th>" + esc(tr(j.title)) + "</th>").join("") +
         "</tr></thead><tbody>" +
@@ -929,7 +1041,37 @@
           .join("")
       );
     }
+    function renderPipeline() {
+      const allJobs = jobs();
+      const savedCount = allJobs.filter((j) => meta(j.id).saved).length;
+      const appliedCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 1,
+      ).length;
+      const interviewCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 2,
+      ).length;
+      const offerCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 3,
+      ).length;
+      const stats = [
+        [t("Сохранённые", "Saved", "Պահպանված"), savedCount],
+        [t("Отправлено портфолио", "Applied", "Դիմել եմ"), appliedCount],
+        [t("Собеседования", "Interviews", "Հարցազրույց"), interviewCount],
+        [t("Предложения", "Offers", "Առաջարկ"), offerCount],
+      ];
+      $("#pipeline").innerHTML = stats
+        .map(
+          ([label, count]) =>
+            '<div class="stat"><small>' +
+            esc(label) +
+            "</small><strong>" +
+            count +
+            "</strong></div>",
+        )
+        .join("");
+    }
     function render() {
+      renderPipeline();
       $("#tabs").innerHTML = labels
         .map((n, i) =>
           button(

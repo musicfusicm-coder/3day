@@ -3,8 +3,8 @@
 }
 body {
   margin: 0;
-  background: #111210;
-  color: #f2efe9;
+  background: #101110;
+  color: #f2efe7;
   font:
     16px/1.55 "Inter",
     Arial,
@@ -15,7 +15,7 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 18px clamp(20px, 5vw, 80px);
-  border-bottom: 1px solid #3c3b35;
+  border-bottom: 1px solid #454640;
 }
 a {
   color: inherit;
@@ -23,7 +23,9 @@ a {
 }
 .logo {
   font-size: 22px;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 .headlinks,
 .heading,
@@ -34,7 +36,10 @@ a {
   gap: 15px;
 }
 .headlinks a {
-  font-size: 14px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b5b5ae;
 }
 .headlinks select {
   width: auto;
@@ -51,18 +56,25 @@ main {
 }
 .kicker,
 .corner {
-  font: 12px monospace;
-  letter-spacing: 0.12em;
-  color: #cfbb99;
+  font:
+    500 12px "JetBrains Mono",
+    monospace;
+  letter-spacing: 0.14em;
+  color: #ccba9e;
 }
 h1 {
-  margin: 2px 0 0;
-  font-size: clamp(32px, 5.2vw, 74px);
-  letter-spacing: -0.055em;
-  line-height: 1.15;
+  margin: 4px 0 0;
+  font-size: clamp(32px, 5.2vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+  text-transform: uppercase;
 }
 h2 {
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin: 0 0 18px;
 }
 .layout {
@@ -72,8 +84,8 @@ h2 {
 }
 .viewport,
 aside section {
-  border: 1px solid #423f37;
-  background: #1b1c19;
+  border: 1px solid #454640;
+  background: #1c1d1c;
 }
 .stage {
   position: relative;
@@ -213,6 +225,10 @@ button:disabled {
   opacity: 0.5;
 }
 @media (max-width: 760px) {
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
   .layout {
     grid-template-columns: 1fr;
   }
@@ -227,9 +243,64 @@ button:disabled {
     font-size: 12px;
   }
   .viewbar {
+    flex-wrap: wrap;
     gap: 8px;
   }
   .heading {
     gap: 14px;
   }
+}
+header nav a[aria-current="page"] {
+  color: #cfbb99;
+}
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.headActions select {
+  width: auto;
+  min-height: 44px;
+}
+.stage.dragover {
+  border: 1px dashed #d9bc86;
+}
+.dropOverlay {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(17, 18, 16, 0.86);
+  border: 1px dashed #cfbb99;
+  color: #f2efe9;
+  font-size: 15px;
+  z-index: 3;
+  pointer-events: none;
+}
+.viewDivider {
+  width: 1px;
+  height: 22px;
+  background: #45423a;
+  margin: 0 2px;
+}
+.sectionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.sectionRow h2 {
+  margin: 0;
+}
+.sectionRow button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.paramError {
+  color: #ffb6aa;
+  font-size: 13px;
+  margin: 6px 0 0;
 }

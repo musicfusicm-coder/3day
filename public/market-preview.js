@@ -57,6 +57,18 @@ export function createQuickView({
       ["obj", "stl"].includes(model.format?.toLowerCase()) &&
       (model.builtIn || model.size <= MAX_PREVIEW_BYTES)
     );
+    const studioLink = byId("openStudioFromQuick");
+    if (studioLink) {
+      const langPrefix =
+        document.documentElement.lang &&
+        ["ru", "en", "hy"].includes(document.documentElement.lang)
+          ? document.documentElement.lang
+          : "ru";
+      studioLink.hidden = !model.builtIn;
+      if (model.builtIn)
+        studioLink.href =
+          "/" + langPrefix + "/studio/?model=" + encodeURIComponent(model.id);
+    }
     dialog.showModal();
     return true;
   }
