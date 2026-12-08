@@ -1,0 +1,690 @@
+/* Scroll Storyboard (Final V2 Concept Render) */
+.exJourney {
+  height: 220svh;
+  --zoom: 1.18;
+  --reveal: 0;
+  --wire: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.exScene {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101110;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 240px;
+}
+.exFrames {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: translateX(var(--pan, 0%)) scale(var(--zoom));
+  transition: transform 140ms ease-out;
+  pointer-events: none;
+}
+.exFrames img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exFrameBase {
+  opacity: calc(1 - var(--reveal) * 0.85);
+}
+.exFrameWire {
+  opacity: var(--wire);
+}
+.exFrameExploded {
+  opacity: var(--reveal);
+}
+.exScene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(16, 17, 16, 0.92) 0%, rgba(16, 17, 16, 0.38) 42%, rgba(16, 17, 16, 0.86) 100%),
+    linear-gradient(0deg, rgba(16, 17, 16, 0.9) 0%, transparent 45%);
+}
+.exRailLeft,
+.exLegend,
+.exRailRight {
+  position: relative;
+  z-index: 2;
+}
+.exRailLeft {
+  padding: 28px 18px 28px 3vw;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.storyStep {
+  display: grid;
+  gap: 3px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(255, 255, 255, 0.14);
+  color: var(--mute);
+  font-family: var(--font-mono);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.storyStep.isActive {
+  border-left-color: var(--gold);
+  color: var(--cream);
+}
+.storyStep b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.storyStep small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.storyStep span {
+  font-size: 12px;
+  color: var(--gold);
+}
+.exLegend {
+  align-self: end;
+  padding: 0 3vw max(6svh, 36px);
+  display: grid;
+  gap: 12px;
+  max-width: 680px;
+  color: #f2efe7;
+}
+.exJourneyKicker {
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.exLegend strong {
+  font: 800 clamp(2rem, 4.4vw, 4.1rem) / 0.94 var(--font-sans);
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.exLegend p {
+  color: #c7c6be;
+  max-width: 440px;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.exRailRight {
+  padding: 28px 3vw 28px 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(16, 17, 16, 0.45);
+}
+.railCard {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.railCard:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.railHead {
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.railHints {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.railThumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+.exSkip {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--cream);
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.exSkip:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Final V2 Hero + Interactive 3D Stage */
+.exHero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(320px, 1.04fr);
+  align-items: center;
+  gap: 3.5vw;
+  padding: 46px 5.1vw 42px;
+  background:
+    radial-gradient(
+      ellipse at 76% 42%,
+      color-mix(in srgb, var(--gold) 18%, transparent) 0,
+      transparent 56%
+    ),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.exCopy h1 {
+  font-size: clamp(38px, 4.9vw, 76px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.048em;
+  text-transform: uppercase;
+  margin: 16px 0 18px;
+}
+.exCopy em {
+  font-style: normal;
+  color: var(--gold);
+}
+.exCopy p {
+  max-width: 470px;
+  color: var(--mute);
+  line-height: 1.6;
+}
+.exHeroMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.replayStoryBtn {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--cream);
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.replayStoryBtn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.exRight {
+  min-width: 0;
+}
+.exStage {
+  position: relative;
+  height: clamp(300px, 32vw, 510px);
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: ew-resize;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at center, #2d2b24, #141513 78%);
+}
+.exStage > img,
+.exStage ring-exhibit,
+.exStage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.exStage > img {
+  object-fit: cover;
+  background: #181916;
+}
+.exStage ring-exhibit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.exStage ring-exhibit:active {
+  cursor: grabbing;
+}
+.exStage ring-exhibit[data-ready] {
+  background: radial-gradient(ellipse at center, #2d2b24, #141513 78%);
+}
+.exStageTag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 5px 10px;
+  background: rgba(16, 17, 16, 0.86);
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.exDial {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 0;
+  color: var(--cream);
+  font-size: 13px;
+}
+.exDial span {
+  flex: 1 1 170px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.exDial button,
+.exDialLink {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: inherit;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.exDial button:hover,
+.exDialLink:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.exDial button[aria-pressed="true"] {
+  color: #101110;
+  background: var(--cream);
+  border-color: var(--cream);
+}
+.exCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+.exName {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+}
+.exAuthor {
+  display: block;
+  font: 12px var(--font-mono);
+  color: var(--gold);
+  margin-top: 4px;
+}
+.exThumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exThumbs button {
+  width: 48px;
+  height: 40px;
+  border: 1px solid var(--line);
+  padding: 2px;
+  background: var(--surface);
+}
+.exThumbs button.exStepBtn {
+  width: 32px;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+.exThumbs button[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+.exThumbs img,
+.authorRow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Home Sections (Selected Work 2x2, Capabilities 01-06, 3D Models 3-col, Creators, CTA Banner) */
+.homeBand {
+  padding: 56px 5.1vw;
+  border-bottom: 1px solid var(--line);
+}
+.homeBandHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 420px) auto;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.homeBandHead p {
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.55;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.selectedWorkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.selectedCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.18s ease;
+}
+.selectedCard:hover {
+  border-color: var(--gold);
+}
+.selectedMedia {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #141513;
+}
+.selectedMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.selectedCard:hover .selectedMedia img {
+  transform: scale(1.03);
+}
+.selectedFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.selectedLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.selectedNum {
+  font: 500 28px/1 var(--font-mono);
+  color: var(--mute);
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+}
+.selectedLeft h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.selectedLeft small {
+  display: block;
+  margin-top: 4px;
+  font: 400 11px/1.3 var(--font-mono);
+  color: var(--mute);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.viewCta {
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Capabilities Numbered Grid (01 - 06) */
+.capGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+}
+.capItem {
+  display: grid;
+  grid-template-columns: 42px 1fr 22px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 4px;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.16s ease;
+}
+.capItem:hover {
+  border-top-color: var(--gold);
+}
+.capItemNum {
+  font: 500 14px/1 var(--font-mono);
+  color: var(--gold);
+}
+.capItemMain {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.85fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: center;
+}
+.capItemMain strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.capItemMain span {
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.45;
+}
+.capItem svg {
+  color: var(--mute);
+  transition:
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+.capItem:hover svg {
+  color: var(--gold);
+  transform: translateX(3px);
+}
+
+/* 3D Models Showcase Cards */
+.modelsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.modelCard {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.18s ease;
+}
+.modelCard:hover {
+  border-color: var(--gold);
+}
+.modelCard .cover {
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+.modelCardBody {
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+.modelCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.modelCardTop h3 {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.modelPriceTag {
+  font: 600 14px/1 var(--font-mono);
+  color: var(--gold);
+}
+.modelCardBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.formatPills {
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+
+/* Creators Section */
+.exAuthors {
+  padding: 46px 5.1vw;
+  border-bottom: 1px solid var(--line);
+}
+.exAuthors h2 {
+  margin-bottom: 18px;
+}
+.authorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+.authorRow:hover strong {
+  color: var(--gold);
+}
+.authorRow strong {
+  font-size: 20px;
+  font-weight: 600;
+  transition: color 0.16s ease;
+}
+.authorRow div {
+  display: flex;
+  gap: 8px;
+}
+.authorRow img {
+  width: clamp(56px, 8.5vw, 120px);
+  height: 66px;
+  border: 1px solid var(--line);
+}
+
+/* Custom Project CTA Banner */
+.ctaBanner {
+  position: relative;
+  overflow: hidden;
+  padding: 58px 5.1vw;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, var(--bg) 38%, rgba(16, 17, 16, 0.72) 100%),
+    url("/img/sculpture.webp") right center / cover no-repeat;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 32px;
+  align-items: center;
+}
+html[data-theme="light"] .ctaBanner {
+  background:
+    linear-gradient(90deg, var(--bg) 52%, rgba(245, 242, 234, 0.76) 100%),
+    url("/img/sculpture.webp") right center / cover no-repeat;
+}
+.ctaBanner h2 {
+  font-size: clamp(32px, 4vw, 58px);
+  margin-top: 10px;
+}
+.ctaRight {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.ctaRight p {
+  color: var(--mute);
+  max-width: 420px;
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .exScene {
+    grid-template-columns: 1fr;
+  }
+  .exRailLeft,
+  .exRailRight {
+    display: none;
+  }
+  .homeBandHead,
+  .capItemMain,
+  .ctaBanner {
+    grid-template-columns: 1fr;
+  }
+  .modelsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .exHero {
+    grid-template-columns: 1fr;
+    padding-top: 28px;
+    gap: 24px;
+  }
+  .exStage {
+    height: clamp(235px, 60vw, 330px);
+  }
+  .exCopy h1 {
+    font-size: clamp(34px, 9.5vw, 56px);
+    margin: 12px 0;
+  }
+  .selectedWorkGrid,
+  .capGrid,
+  .modelsGrid {
+    grid-template-columns: 1fr;
+  }
+  .exThumbs button {
+    width: 38px;
+    height: 34px;
+  }
+  .exThumbs button.exStepBtn {
+    width: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exHero *,
+  .exAuthors *,
+  .exJourney {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+.next/
+.sites-runtime/
+
+.env*
+!.env.example
+.wrangler/

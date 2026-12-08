@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+out
+.sites-runtime
+public/studio-assets/three.js
+public/studio-assets/rhino.mjs
+package-lock.json
+
+# Generated migration snapshots and immutable SQL history
+drizzle/
