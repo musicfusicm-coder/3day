@@ -1,0 +1,5 @@
+# Reviewed SQL joins on records.key (catalog, hidden/catalog and community
+# path prefixes). Exact historical lines only. Future edits remain scanned.
+e27ef5f9fc4790b6a5857d20fac42d4f1d4a41a1:worker/moderation.js:generic-api-key:93
+2286304fd213efb55e7eb5929e27c9bdde4d3b76:worker/moderation.js:generic-api-key:93
+c2eff839e81ed3b5e5a0f6e247198105e5a6be41:worker/moderation.js:generic-api-key:59

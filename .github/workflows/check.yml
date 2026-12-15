@@ -39,35 +39,4 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: go install github.com/zricethezav/gitleaks/v8@v8.24.3
-      - name: Check history and summarize redacted findings
-        run: |
-          report="$(mktemp --suffix=.json)"
-          trap 'rm -f "$report"' EXIT
-          status=0
-          "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --report-format=json --report-path="$report" . || status=$?
-          if [ "$status" -ne 0 ] && [ -s "$report" ]; then
-            python3 - "$report" <<'PY'
-          import collections, json, re, sys
-          with open(sys.argv[1]) as stream:
-              findings = json.load(stream)
-          counts = collections.Counter()
-          for item in findings:
-              rule = item["RuleID"]
-              if not re.fullmatch("[a-z0-9-]{1,64}", rule):
-                  rule = "other"
-              path = item["File"]
-              kind = next((label for prefix, label in [
-                  ("test/", "tests"), ("public/studio-assets/", "static-assets"),
-                  ("package-lock.json", "lockfile"), ("docs/", "docs"),
-                  ("scripts/", "scripts"), ("worker/", "worker")
-              ] if path.startswith(prefix)), "other")
-              if kind == "worker" and item["Commit"] == "e27ef5f9fc4790b6a5857d20fac42d4f1d4a41a1":
-                  import hashlib
-                  key = path + ":" + str(item["StartLine"])
-                  kind = "initial-" + hashlib.sha256(key.encode()).hexdigest()[:12]
-              counts[rule, kind] += 1
-          for (rule, kind), count in sorted(counts.items()):
-              print(f"Summary: {rule} {kind} {count}")
-          PY
-          fi
-          exit "$status"
+      - run: '"$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner .'
