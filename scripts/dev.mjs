@@ -45,7 +45,11 @@ function parseCookies(header = "") {
 }
 
 function safeReturnTo(value) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//"))
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//")
+  )
     return "/ru/market/";
   return value;
 }
@@ -179,7 +183,10 @@ const server = http.createServer(async (req, res) => {
         }
       }
       const cookies = parseCookies(req.headers.cookie);
-      if (cookies["3day_demo_uid"] && !headers.get("oai-authenticated-user-id")) {
+      if (
+        cookies["3day_demo_uid"] &&
+        !headers.get("oai-authenticated-user-id")
+      ) {
         headers.set("oai-authenticated-user-id", cookies["3day_demo_uid"]);
       }
 

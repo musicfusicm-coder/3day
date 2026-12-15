@@ -146,7 +146,8 @@ export async function seedLocalBucket(bucket, rootDir) {
       id: "11111111-1111-4111-8111-111111111111",
       title: "Armenian Filigree Signet",
       author: "Ani Sargsyan",
-      profile: "1111111111111111111111111111111111111111111111111111111111111111",
+      profile:
+        "1111111111111111111111111111111111111111111111111111111111111111",
       category: "jewelry",
       mode: "free",
       license: "cc-by-4",
@@ -167,7 +168,8 @@ export async function seedLocalBucket(bucket, rootDir) {
       id: "22222222-2222-4222-8222-222222222222",
       title: "Pavé Cathedral Shank 17mm",
       author: "Narek Petrosyan",
-      profile: "2222222222222222222222222222222222222222222222222222222222222222",
+      profile:
+        "2222222222222222222222222222222222222222222222222222222222222222",
       category: "jewelry",
       mode: "paid",
       license: "commercial",

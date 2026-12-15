@@ -12,4 +12,3 @@
 - [ ] Migration and rollback impact documented, if applicable
 
 ## Rollback plan
-

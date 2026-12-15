@@ -1044,9 +1044,15 @@
     function renderPipeline() {
       const allJobs = jobs();
       const savedCount = allJobs.filter((j) => meta(j.id).saved).length;
-      const appliedCount = allJobs.filter((j) => (meta(j.id).stage || 0) === 1).length;
-      const interviewCount = allJobs.filter((j) => (meta(j.id).stage || 0) === 2).length;
-      const offerCount = allJobs.filter((j) => (meta(j.id).stage || 0) === 3).length;
+      const appliedCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 1,
+      ).length;
+      const interviewCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 2,
+      ).length;
+      const offerCount = allJobs.filter(
+        (j) => (meta(j.id).stage || 0) === 3,
+      ).length;
       const stats = [
         [t("Сохранённые", "Saved", "Պահպանված"), savedCount],
         [t("Отправлено портфолио", "Applied", "Դիմել եմ"), appliedCount],
