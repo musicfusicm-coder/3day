@@ -143,7 +143,12 @@ export default function CaseStudyDetail({ lang, project }) {
   ];
 
   const galleryImages = hasAssembly
-    ? ["/img/hinge.webp", "/img/exploded.webp", "/img/wireframe.webp", "/img/enclosure.webp"]
+    ? [
+        "/img/hinge.webp",
+        "/img/exploded.webp",
+        "/img/wireframe.webp",
+        "/img/enclosure.webp",
+      ]
     : [
         "/img/" + project.image + ".webp",
         "/img/wireframe.webp",
@@ -207,7 +212,11 @@ export default function CaseStudyDetail({ lang, project }) {
                 inspectorRef.current?.scrollIntoView({ behavior: "smooth" })
               }
             >
-              {t("Смотреть 3D-модель →", "View 3D model →", "Դիտել 3D մոդելը →")}
+              {t(
+                "Смотреть 3D-модель →",
+                "View 3D model →",
+                "Դիտել 3D մոդելը →",
+              )}
             </button>
             <a className="secondary" href={base + "work/"}>
               {t("Все работы", "Back to work", "Բոլոր նախագծերը")}
@@ -223,7 +232,9 @@ export default function CaseStudyDetail({ lang, project }) {
       <section className="caseSection">
         <div className="caseOverviewGrid">
           <div>
-            <h2>{t("Обзор проекта", "Project overview", "Նախագծի նկարագրություն")}</h2>
+            <h2>
+              {t("Обзор проекта", "Project overview", "Նախագծի նկարագրություն")}
+            </h2>
             <p>{p(project.description)}</p>
           </div>
           <div>
@@ -270,7 +281,11 @@ export default function CaseStudyDetail({ lang, project }) {
               : t("3D-инспектор модели", "3D model viewer", "3D մոդելի դիտիչ")}
           </h2>
           <span>
-            {t("Исследовать геометрию", "Explore the 3D model", "Ուսումնասիրել մոդելը")}
+            {t(
+              "Исследовать геометрию",
+              "Explore the 3D model",
+              "Ուսումնասիրել մոդելը",
+            )}
           </span>
         </div>
 
@@ -293,11 +308,17 @@ export default function CaseStudyDetail({ lang, project }) {
                 setPan({
                   x: Math.max(
                     -140,
-                    Math.min(140, dragRef.current.startX + (e.clientX - dragRef.current.x)),
+                    Math.min(
+                      140,
+                      dragRef.current.startX + (e.clientX - dragRef.current.x),
+                    ),
                   ),
                   y: Math.max(
                     -100,
-                    Math.min(100, dragRef.current.startY + (e.clientY - dragRef.current.y)),
+                    Math.min(
+                      100,
+                      dragRef.current.startY + (e.clientY - dragRef.current.y),
+                    ),
                   ),
                 });
               }}
@@ -308,7 +329,13 @@ export default function CaseStudyDetail({ lang, project }) {
                 if (useInteractiveObj && project.modelObj) return;
                 e.preventDefault();
                 setZoom((z) =>
-                  Math.max(0.85, Math.min(2.4, Number((z - Math.sign(e.deltaY) * 0.12).toFixed(2)))),
+                  Math.max(
+                    0.85,
+                    Math.min(
+                      2.4,
+                      Number((z - Math.sign(e.deltaY) * 0.12).toFixed(2)),
+                    ),
+                  ),
                 );
               }}
             >
@@ -369,7 +396,9 @@ export default function CaseStudyDetail({ lang, project }) {
                     type="button"
                     className="pillBtn"
                     onClick={() =>
-                      setZoom((z) => Math.min(2.4, Number((z + 0.2).toFixed(2))))
+                      setZoom((z) =>
+                        Math.min(2.4, Number((z + 0.2).toFixed(2))),
+                      )
                     }
                   >
                     + {t("Приблизить", "Zoom +", "Մոտեցնել")}
@@ -378,7 +407,9 @@ export default function CaseStudyDetail({ lang, project }) {
                     type="button"
                     className="pillBtn"
                     onClick={() =>
-                      setZoom((z) => Math.max(0.85, Number((z - 0.2).toFixed(2))))
+                      setZoom((z) =>
+                        Math.max(0.85, Number((z - 0.2).toFixed(2))),
+                      )
                     }
                   >
                     − {t("Отдалить", "Zoom −", "Հեռացնել")}
@@ -388,7 +419,11 @@ export default function CaseStudyDetail({ lang, project }) {
               <button type="button" className="pillBtn" onClick={resetViewer}>
                 {t("Сброс", "Reset", "Վերակայել")}
               </button>
-              <button type="button" className="pillBtn" onClick={toggleFullscreen}>
+              <button
+                type="button"
+                className="pillBtn"
+                onClick={toggleFullscreen}
+              >
                 {t("Во весь экран", "Fullscreen", "Ամբողջ էկրան")}
               </button>
               {hasAssembly && (
@@ -419,7 +454,11 @@ export default function CaseStudyDetail({ lang, project }) {
                   (project.marketId ? "?model=" + project.marketId : "")
                 }
               >
-                {t("Открыть в 3D-мастерской →", "Open in 3D Studio →", "Բացել 3D ստուդիայում →")}
+                {t(
+                  "Открыть в 3D-мастерской →",
+                  "Open in 3D Studio →",
+                  "Բացել 3D ստուդիայում →",
+                )}
               </a>
             </div>
           </div>
@@ -480,7 +519,11 @@ export default function CaseStudyDetail({ lang, project }) {
           <div className="explodedBox">
             <img
               src="/img/exploded.webp"
-              alt={t("Разобранный вид шарнира", "Exploded assembly diagram", "Բացված տեսք")}
+              alt={t(
+                "Разобранный вид шарнира",
+                "Exploded assembly diagram",
+                "Բացված տեսք",
+              )}
             />
           </div>
           <div className="calloutGrid">
@@ -558,7 +601,9 @@ export default function CaseStudyDetail({ lang, project }) {
                   onClick={() => {
                     setUseInteractiveObj(false);
                     setViewMode(idx % modes.length);
-                    inspectorRef.current?.scrollIntoView({ behavior: "smooth" });
+                    inspectorRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                    });
                   }}
                 >
                   <img src={src} alt={p(project.title)} />

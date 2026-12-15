@@ -9,7 +9,8 @@ const icons = {
   globe: "M3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18z",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 4 4",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0",
-  theme: "M12 3v3m0 12v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M3 12h3m12 0h3M4.9 19.1 7 17m10-10 2.1-2.1",
+  theme:
+    "M12 3v3m0 12v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M3 12h3m12 0h3M4.9 19.1 7 17m10-10 2.1-2.1",
   box: "M12 2l9 5v10l-9 5-9-5V7zm0 10v10M3 7l9 5 9-5",
   chev: "m9 5 7 7-7 7",
   case: "M3 8h18v12H3zM8 8V5h8v3",
@@ -82,12 +83,12 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
   ];
 
   const project = works.find((x) => x.id === slug) || works[0];
-  const filteredWorks = works.filter((x) => cat === "all" || x.category === cat);
+  const filteredWorks = works.filter(
+    (x) => cat === "all" || x.category === cat,
+  );
 
   const countFor = (k) =>
-    k === "all"
-      ? works.length
-      : works.filter((x) => x.category === k).length;
+    k === "all" ? works.length : works.filter((x) => x.category === k).length;
 
   return (
     <>
@@ -114,7 +115,11 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
           <a
             className="iconLink"
             href={link("market")}
-            aria-label={t("Поиск 3D-моделей", "Search 3D models", "Որոնել մոդելներ")}
+            aria-label={t(
+              "Поиск 3D-моделей",
+              "Search 3D models",
+              "Որոնել մոդելներ",
+            )}
             title={t("Каталог моделей", "3D Catalog", "Կատալոգ")}
           >
             <Icon id="search" />
@@ -203,11 +208,7 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
                   )}
                 </div>
                 <h1>
-                  {t(
-                    "Работы студии",
-                    "Selected work",
-                    "Ստուդիայի նախագծերը",
-                  )}
+                  {t("Работы студии", "Selected work", "Ստուդիայի նախագծերը")}
                 </h1>
                 <p>
                   {t(
@@ -230,7 +231,15 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
             </div>
 
             <div className="filterBar">
-              <div className="filterBoxes" role="group" aria-label={t("Фильтр по категориям", "Category filters", "Բաժիններ")}>
+              <div
+                className="filterBoxes"
+                role="group"
+                aria-label={t(
+                  "Фильтр по категориям",
+                  "Category filters",
+                  "Բաժիններ",
+                )}
+              >
                 {Object.entries(categories).map(([k, v]) => (
                   <button
                     key={k}
@@ -271,10 +280,7 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
                     href={base + "work/" + x.id + "/"}
                   >
                     <div className="cover">
-                      <img
-                        src={"/img/" + x.image + ".webp"}
-                        alt={p(x.title)}
-                      />
+                      <img src={"/img/" + x.image + ".webp"} alt={p(x.title)} />
                     </div>
                     <div className="bentoMeta">
                       <div className="bentoLeft">
@@ -302,10 +308,7 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
                     href={base + "work/" + x.id + "/"}
                   >
                     <div className="cover">
-                      <img
-                        src={"/img/" + x.image + ".webp"}
-                        alt={p(x.title)}
-                      />
+                      <img src={"/img/" + x.image + ".webp"} alt={p(x.title)} />
                     </div>
                     <div className="cardfoot">
                       <div>
@@ -323,9 +326,7 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
           </section>
         )}
 
-        {mode === "detail" && (
-          <CaseStudyDetail lang={lang} project={project} />
-        )}
+        {mode === "detail" && <CaseStudyDetail lang={lang} project={project} />}
 
         {mode !== "detail" && (
           <div className="resourcegrid">
@@ -353,7 +354,13 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
             </a>
             <a href={link("jobs")}>
               <Icon id="case" />
-              <h3>{t("Вакансии в Армении", "Jobs in Armenia", "Աշխատանք Հայաստանում")}</h3>
+              <h3>
+                {t(
+                  "Вакансии в Армении",
+                  "Jobs in Armenia",
+                  "Աշխատանք Հայաստանում",
+                )}
+              </h3>
               <p>
                 {t(
                   "Поиск 3D и CAD вакансий, сравнение и трекер откликов",
@@ -385,8 +392,12 @@ export default function Atelier({ lang = "ru", mode = "home", slug }) {
           </a>
           <div className="footerLinks">
             <a href={base + "work/"}>{t("Проекты", "Work", "Նախագծեր")}</a>
-            <a href={link("market")}>{t("3D-модели", "3D Models", "3D մոդելներ")}</a>
-            <a href={link("studio")}>{t("3D-мастерская", "3D Studio", "3D ստուդիա")}</a>
+            <a href={link("market")}>
+              {t("3D-модели", "3D Models", "3D մոդելներ")}
+            </a>
+            <a href={link("studio")}>
+              {t("3D-мастерская", "3D Studio", "3D ստուդիա")}
+            </a>
             <a href={link("jobs")}>{t("Вакансии", "Jobs", "Աշխատանք")}</a>
           </div>
         </div>
