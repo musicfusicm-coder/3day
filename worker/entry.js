@@ -1,3 +1,4 @@
+import { ingressRequest } from "./ingress.js";
 import { moderation } from "./moderation.js";
 import { market } from "../market-worker.js";
 import { detailPage } from "./detail-pages.js";
@@ -8,6 +9,7 @@ export default {
       ...env,
       SITE_ORIGIN: env.SITE_ORIGIN || process.env.SITE_ORIGIN,
     };
+    request = ingressRequest(request, runtime);
     const response =
       (await moderation(request, runtime)) ||
       (await detailPage(request, runtime, shells)) ||
