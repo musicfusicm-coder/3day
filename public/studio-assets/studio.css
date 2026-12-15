@@ -56,7 +56,9 @@ main {
 }
 .kicker,
 .corner {
-  font: 500 12px "JetBrains Mono", monospace;
+  font:
+    500 12px "JetBrains Mono",
+    monospace;
   letter-spacing: 0.14em;
   color: #ccba9e;
 }

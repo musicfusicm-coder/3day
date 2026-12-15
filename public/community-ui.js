@@ -339,33 +339,30 @@ export function communityUI({ lang, T, E, cover, price, showActions, all }) {
                 title.focus();
               },
             ),
-            action(
-              t("Удалить модель", "Ջնջել մոդելը", "Delete model"),
-              () => {
-                const confirmBox = E("div", null, "authBanner");
-                confirmBox.append(
-                  E(
-                    "span",
-                    t(
-                      "Удалить публикацию и её файлы?",
-                      "Ջնջե՞լ հրապարակումն ու ֆայլերը։",
-                      "Delete this listing and its files?",
-                    ),
+            action(t("Удалить модель", "Ջնջել մոդելը", "Delete model"), () => {
+              const confirmBox = E("div", null, "authBanner");
+              confirmBox.append(
+                E(
+                  "span",
+                  t(
+                    "Удалить публикацию и её файлы?",
+                    "Ջնջե՞լ հրապարակումն ու ֆայլերը։",
+                    "Delete this listing and its files?",
                   ),
-                );
-                const yesBtn = action(
-                  t("Подтвердить удаление", "Հաստատել ջնջումը", "Confirm delete"),
-                  async () => {
-                    const r = await readAPI(api, { method: "DELETE" });
-                    if (r.ok) location.href = "/" + lang + "/market/";
-                    else note.textContent = T("storage");
-                  },
-                );
-                const cancelBtn = action(T("close"), () => confirmBox.remove());
-                confirmBox.append(yesBtn, cancelBtn);
-                panel.prepend(confirmBox);
-              },
-            ),
+                ),
+              );
+              const yesBtn = action(
+                t("Подтвердить удаление", "Հաստատել ջնջումը", "Confirm delete"),
+                async () => {
+                  const r = await readAPI(api, { method: "DELETE" });
+                  if (r.ok) location.href = "/" + lang + "/market/";
+                  else note.textContent = T("storage");
+                },
+              );
+              const cancelBtn = action(T("close"), () => confirmBox.remove());
+              confirmBox.append(yesBtn, cancelBtn);
+              panel.prepend(confirmBox);
+            }),
           );
         } else
           panel.append(

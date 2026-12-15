@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "prebuild": "node scripts/render-pages.mjs",
     "predev": "node scripts/render-pages.mjs",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:browser": "bash scripts/check-browser.sh"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -28,6 +29,7 @@
     "eslint-plugin-react": "^7.37.5",
     "globals": "^16.5.0",
     "jsdom": "^26.1.0",
+    "playwright": "1.66.0",
     "prettier": "^3.10.1"
   }
 }

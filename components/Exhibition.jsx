@@ -140,7 +140,11 @@ export default function Exhibition({ lang }) {
     },
     {
       num: "06",
-      title: t("Подготовка к печати", "3D Print Preparation", "Տպագրության պատրաստում"),
+      title: t(
+        "Подготовка к печати",
+        "3D Print Preparation",
+        "Տպագրության պատրաստում",
+      ),
       desc: t(
         "Выбор единиц (мм/см/дюймы), масштаб, поворот и габариты.",
         "Print-ready scaling, orientation, unit calibration, and bounds.",
@@ -253,7 +257,8 @@ export default function Exhibition({ lang }) {
         "--reveal",
         String(Math.min(1, Math.max(0, (progress - 0.42) / 0.48))),
       );
-      const stepIdx = progress < 0.24 ? 0 : progress < 0.5 ? 1 : progress < 0.75 ? 2 : 3;
+      const stepIdx =
+        progress < 0.24 ? 0 : progress < 0.5 ? 1 : progress < 0.75 ? 2 : 3;
       setStoryStep(stepIdx);
     }
     function schedule() {
@@ -288,7 +293,10 @@ export default function Exhibition({ lang }) {
     fail(false);
   }
 
-  const activeIdx = Math.max(0, picks.findIndex((m) => m.id === current.id));
+  const activeIdx = Math.max(
+    0,
+    picks.findIndex((m) => m.id === current.id),
+  );
   function stepPick(delta) {
     const next = picks[(activeIdx + delta + picks.length) % picks.length];
     if (next) choose(next.id);
@@ -452,11 +460,7 @@ export default function Exhibition({ lang }) {
                   type="button"
                   onClick={() => setIntro(false)}
                 >
-                  {t(
-                    "Статичный вид",
-                    "View static page",
-                    "Ստատիկ էջ",
-                  )}
+                  {t("Статичный вид", "View static page", "Ստատիկ էջ")}
                 </button>
               </div>
 
@@ -469,7 +473,11 @@ export default function Exhibition({ lang }) {
                     hero.current?.scrollIntoView({ behavior: "instant" });
                   }}
                 >
-                  {t("Перейти к работам ↓", "Go to work ↓", "Անցնել գործերին ↓")}
+                  {t(
+                    "Перейти к работам ↓",
+                    "Go to work ↓",
+                    "Անցնել գործերին ↓",
+                  )}
                 </button>
               </div>
             </div>
@@ -513,13 +521,21 @@ export default function Exhibition({ lang }) {
               {t("Смотреть проекты →", "Explore work →", "Դիտել նախագծերը →")}
             </a>
             <a className="secondary" href={market}>
-              {t("Каталог 3D-моделей", "Browse 3D models", "3D մոդելների կատալոգ")}
+              {t(
+                "Каталог 3D-моделей",
+                "Browse 3D models",
+                "3D մոդելների կատալոգ",
+              )}
             </a>
           </div>
           <div className="exHeroMetaRow">
             <span>
               0{activeIdx + 1} /{" "}
-              {t("Интерактивный стенд", "3D Inspection Stage", "Ինտերակտիվ ստենդ")}
+              {t(
+                "Интерактивный стенд",
+                "3D Inspection Stage",
+                "Ինտերակտիվ ստենդ",
+              )}
             </span>
             {!intro && (
               <button
@@ -657,7 +673,11 @@ export default function Exhibition({ lang }) {
               <button
                 type="button"
                 className="exStepBtn"
-                aria-label={t("Следующая модель", "Next model", "Հաջորդ մոդելը")}
+                aria-label={t(
+                  "Следующая модель",
+                  "Next model",
+                  "Հաջորդ մոդելը",
+                )}
                 onClick={() => stepPick(1)}
               >
                 ›
@@ -696,7 +716,10 @@ export default function Exhibition({ lang }) {
               href={"/" + lang + "/work/" + w.id + "/"}
             >
               <div className="selectedMedia">
-                <img src={"/img/" + w.image + ".webp"} alt={pick(w.title, lang)} />
+                <img
+                  src={"/img/" + w.image + ".webp"}
+                  alt={pick(w.title, lang)}
+                />
               </div>
               <div className="selectedFoot">
                 <div className="selectedLeft">
@@ -734,7 +757,11 @@ export default function Exhibition({ lang }) {
             )}
           </p>
           <a className="textlink" href={"/" + lang + "/studio/"}>
-            {t("Открыть 3D-мастерскую →", "Open 3D studio →", "Բացել 3D ստուդիան →")}
+            {t(
+              "Открыть 3D-мастерскую →",
+              "Open 3D studio →",
+              "Բացել 3D ստուդիան →",
+            )}
           </a>
         </div>
 
