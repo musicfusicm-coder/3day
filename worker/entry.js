@@ -1,4 +1,4 @@
-import { ingressRequest } from "./ingress.js";
+import { ingressRequest, writeGuard } from "./ingress.js";
 import { moderation } from "./moderation.js";
 import { market } from "../market-worker.js";
 import { detailPage } from "./detail-pages.js";
@@ -11,11 +11,27 @@ export default {
     };
     request = ingressRequest(request, runtime);
     const response =
+      (await writeGuard(request, runtime)) ||
       (await moderation(request, runtime)) ||
       (await detailPage(request, runtime, shells)) ||
       (await market(request, runtime)) ||
       (await staticResponse(request, env));
     const path = new URL(request.url).pathname;
+    if (
+      response.status >= 500 ||
+      response.status === 429 ||
+      path.startsWith("/api/admin/")
+    ) {
+      console.log(
+        JSON.stringify({
+          event: "worker_response",
+          requestId: crypto.randomUUID(),
+          scope: path.startsWith("/api/admin/") ? "admin" : "other",
+          method: request.method,
+          status: response.status,
+        }),
+      );
+    }
     const metric =
       response.status >= 500
         ? "5xx"
